@@ -227,6 +227,17 @@ def apply_preset(name):
     for k, v in PRESETS[name].items():
         st.session_state[f"in_{k}"] = v
     st.session_state.pop("result", None)
+    st.session_state["preset"] = name
+
+
+def same_as_preset(name):
+    """True jika isi form sama persis dengan contoh tersebut."""
+    def eq(a, b):
+        try:
+            return float(a) == float(b)
+        except (TypeError, ValueError):
+            return str(a) == str(b)
+    return all(eq(st.session_state.get(f"in_{k}"), v) for k, v in PRESETS[name].items())
 
 
 if "in_customer_segment" not in st.session_state:
@@ -323,6 +334,11 @@ def page_prediksi():
     with left:
         with st.container(key="stick"):
             html(ui.group_head("A", "Isi cepat dengan contoh"))
+            keys = dict(zip(PRESETS, ("preset_a", "preset_b", "preset_c")))
+            active = keys.get(st.session_state.get("preset"))
+            if active:  # contoh yang sedang dipakai ditandai hitam
+                html(f"<style>div.st-key-{active} button {{ background:var(--ink); border-color:var(--ink); color:#fff; }}"
+                     f"div.st-key-{active} button p {{ color:#fff; }}</style>")
             with st.container(horizontal=True, gap="small", key="presets"):
                 for name, k in zip(PRESETS, ("preset_a", "preset_b", "preset_c")):
                     st.button(name, key=k, on_click=apply_preset, args=(name,), width="stretch")
@@ -349,6 +365,8 @@ def page_prediksi():
             row = pd.DataFrame([{f: st.session_state[f"in_{f}"] for f in FEATURES}])
             proba = float(model.predict_proba(row)[0, 1])
             st.session_state["result"] = {"proba": proba, "exp": explain(row, proba)}
+            # Jika nilai form sudah diubah manual, tidak ada contoh yang aktif lagi.
+            st.session_state["preset"] = next((n for n in PRESETS if same_as_preset(n)), None)
             st.rerun()
         if res:
             html(ui.mobile_result(res["proba"], THRESHOLD))
