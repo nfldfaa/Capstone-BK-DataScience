@@ -32,7 +32,7 @@
 | 3 | Modeling dengan Preprocessing | Pembersihan data, hapus duplikat, buang fitur leakage/tidak relevan, imputasi, IQR clipping, scaling, One-Hot Encoding, SMOTE (hanya data latih), semua di dalam `Pipeline` | Notebook bagian 3, `retur_utils.py` |
 | 4 | Hyperparameter Tuning | `RandomizedSearchCV` + `StratifiedKFold(5)` dengan scoring F1 | Notebook bagian 4 |
 | 5 | Perbandingan dan Analisis | Tabel 9 model, pengaruh preprocessing dan tuning, model terbaik, feature importance | Notebook bagian 5 |
-| 6 | Deployment | Model + Pipeline disimpan ke `.joblib`, aplikasi Streamlit, deploy ke Streamlit Cloud | Notebook bagian 6, `app.py`, `model/` |
+| 6 | Deployment | Model + Pipeline disimpan ke `.joblib`, aplikasi Streamlit, deploy ke Streamlit Cloud | Notebook bagian 6, `app.py`, `ui.py`, `model/` |
 
 **Model yang dipakai (3 kategori):**
 
@@ -66,7 +66,8 @@
 ├── Capstone_BK_DS_Prediksi_Retur.ipynb   # Notebook lengkap (EDA sampai penyimpanan model)
 ├── capstone_retur.py                     # Versi skrip Python dari notebook
 ├── retur_utils.py                        # Fungsi pembersihan data, dipakai notebook dan aplikasi
-├── app.py                                # Aplikasi Streamlit
+├── app.py                                # Aplikasi Streamlit (logika model dan susunan halaman)
+├── ui.py                                 # Komponen tampilan aplikasi (HTML/CSS)
 ├── data/
 │   └── BK_DS_Ecommerce_Return.csv        # Dataset
 ├── model/
