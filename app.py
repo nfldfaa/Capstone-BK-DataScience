@@ -306,23 +306,26 @@ def footer():
 
 # ================================================================ halaman: dashboard
 def page_dashboard():
-    html(f'<div style="margin:0 -24px" class="bleed">{ui.dashboard(meta, comp, imp, LABELS, LINKS)}</div>')
+    html(ui.dashboard(meta, comp, imp, LABELS, LINKS))
 
 
 # ================================================================ halaman: prediksi
 def page_prediksi():
-    gap(40)
+    html(ui.page_head("02 / Prediksi · satu pesanan", "Cek *satu pesanan*, lihat peluang returnya.",
+                      "Isi 20 fitur pesanan atau pakai contoh yang tersedia, lalu tekan prediksi. Model menghitung "
+                      "peluang retur, tingkat risiko, dan faktor yang paling memengaruhinya.",
+                      [f"Model {meta['model_name']}", f"Ambang keputusan {THRESHOLD:.0%}", "20 fitur input"]))
+    gap(56)
     left, right = st.columns([1, 1.25], gap="large")
     res = st.session_state.get("result")
     with left:
         with st.container(key="stick"):
-            html(ui.side_intro("Punya pesanan yang meragukan?", "Cek *satu pesanan*, lihat peluang returnya.",
-                               "Pilih contoh atau isi 20 fitur pesanan, lalu tekan prediksi. Model menghitung "
-                               "peluang retur beserta faktor penyebabnya."))
-            html(ui.mono("Isi cepat dengan contoh"))
+            html(ui.group_head("A", "Isi cepat dengan contoh"))
             with st.container(horizontal=True, gap="small", key="presets"):
                 for name, k in zip(PRESETS, ("preset_a", "preset_b", "preset_c")):
                     st.button(name, key=k, on_click=apply_preset, args=(name,), width="stretch")
+            gap(8)
+            html(ui.group_head("B", "Hasil prediksi"))
             html(ui.result_panel(res["proba"] if res else None, THRESHOLD, BASE_RATE,
                                  res["exp"] if res else None, fmt_val))
 
@@ -351,13 +354,15 @@ def page_prediksi():
 
 # ================================================================ halaman: massal
 def page_massal():
-    gap(40)
+    html(ui.page_head("03 / Prediksi massal · file CSV", "Unggah *satu file*, prediksi semua pesanannya.",
+                      "Cocok untuk memeriksa ratusan pesanan sekaligus. Nilai berantakan seperti ?, HIGH, atau Oct-49 "
+                      "dirapikan otomatis, lalu setiap baris mendapat peluang retur dan label prediksinya.",
+                      ["Format CSV", "20 kolom fitur", "Hasil bisa diunduh"]))
+    gap(56)
     left, right = st.columns([1, 1.25], gap="large")
     with left:
         with st.container(key="stick"):
-            html(ui.side_intro("Banyak pesanan sekaligus?", "Unggah *CSV*. Unduh *hasilnya*.",
-                               "Cocok untuk memeriksa ratusan pesanan sekaligus. Nilai berantakan seperti ?, HIGH, "
-                               "atau Oct-49 dirapikan otomatis."))
+            html(ui.group_head("A", "Cara pakai"))
             html(ui.steps([
                 ("Unduh template", "Berisi 20 kolom fitur yang dipakai model."),
                 ("Isi data pesanan", "Satu baris untuk satu pesanan. Kolom lain seperti order_id boleh ada."),
@@ -420,12 +425,12 @@ def value_range(f):
 
 
 def page_kamus():
-    gap(40)
-    html(ui.intro("00", "Kamus fitur", "20 fitur", "Apa arti setiap kolom?", "*20 fitur*. Satu per satu.",
-                  meta_lines=["4 kelompok fitur", f"{len(DROPPED)} kolom tidak dipakai"],
-                  right_note="Rentang nilai diambil dari data latih."))
+    html(ui.page_head("04 / Kamus fitur · 20 fitur", "Kenali *20 fitur* yang dibaca model.",
+                      "Arti setiap kolom yang dipakai model, beserta rentang nilainya di data latih. Kolom yang "
+                      "dibuang saat preprocessing dicantumkan di bagian akhir beserta alasannya.",
+                      ["4 kelompok fitur", f"{len(DROPPED)} kolom tidak dipakai", "Rentang dari data latih"]))
     for gi, (ic, title, _, feats) in enumerate(GROUPS, 1):
-        gap(48)
+        gap(56 if gi == 1 else 48)
         html(ui.kamus_section(f"{gi:02d}", title, f"{len(feats)} fitur",
                               [(LABELS[f], f, DESCRIPTIONS[f], value_range(f)) for f in feats]))
     gap(48)

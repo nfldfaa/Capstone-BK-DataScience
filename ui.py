@@ -33,7 +33,7 @@ FONT_IMPORT = (
 COMPONENT_CSS = """
 :root { --ink:#1A1A1A; --t2:#5C5C5C; --t3:#8A8A8A; --panel:#F2F2F2; --line:#E2E2E2; --dark:#1E1E1E;
         --dark2:#333333; --blue:#2B4EFF; --blue-soft:#8FA2FF; --green:#22B35E; --red:#E5484D; --amber:#D99A00;
-        --cut:14px; }
+        --cut:14px; --pad:24px; }
 .ui, .ui * { box-sizing:border-box; }
 .ui { font-family:'Inter', sans-serif; color:var(--ink); font-size:15px; line-height:1.5; }
 .ms { font-family:'Material Symbols Sharp'; font-weight:400; font-style:normal; font-size:18px; line-height:1;
@@ -51,7 +51,7 @@ COMPONENT_CSS = """
         color:var(--t2); font-weight:400; }
 .mono.blue { color:var(--blue); }
 .mono.ink { color:var(--ink); }
-.lead { border-left:2px solid var(--line); padding:2px 0 2px 14px; color:var(--t2); font-size:16px; line-height:1.55;
+.lead { text-align:justify; hyphens:none; border-left:2px solid var(--line); padding:2px 0 2px 14px; color:var(--t2); font-size:16px; line-height:1.55;
         max-width:520px; margin:0; }
 .body { color:var(--t2); font-size:14px; line-height:1.55; margin:0; }
 .dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--green); margin-right:7px;
@@ -100,13 +100,20 @@ COMPONENT_CSS = """
 
 /* --- hero dashboard --- */
 .hero { display:grid; grid-template-columns:minmax(0, 1.05fr) minmax(0, 1fr); min-height:600px; }
-.hero-l { padding:38px 32px 32px 32px; display:flex; flex-direction:column; }
+.hero-l { padding:38px var(--pad) 32px var(--pad); display:flex; flex-direction:column; }
 .hero-l .eb { border-bottom:1px solid var(--line); padding-bottom:14px; }
 .hero-l .dsp { margin-top:34px; }
 .hero-l .lead { margin-top:34px; }
 .hero-l .cta { margin-top:auto; padding-top:36px; }
 .hero-l .cta .mono { margin-bottom:12px; }
 .hero-l .links { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.bleed { margin:0 calc(-1 * var(--pad)); }
+.phead { display:grid; grid-template-columns:minmax(0, 1.05fr) minmax(0, 1fr); padding-top:38px; }
+.phead .txt .eb, .hero-l .eb { border-bottom:1px solid var(--line); padding-bottom:14px; }
+.phead .txt .dsp { margin-top:34px; }
+.phead .txt .lead { margin-top:34px; }
+.phead .txt .lead, .hero-l .lead { max-width:none; }
+.phead .side { display:flex; align-items:flex-end; justify-content:flex-end; padding-left:40px; }
 .hero-r { background:var(--dark); color:#fff; display:flex; flex-direction:column; position:relative; min-height:100%; }
 .hero-r .grid-bg { position:absolute; inset:0; background-image:linear-gradient(#2A2A2A 1px, transparent 1px),
                    linear-gradient(90deg, #2A2A2A 1px, transparent 1px); background-size:48px 48px; opacity:.6; }
@@ -168,7 +175,7 @@ COMPONENT_CSS = """
 .cm .c .mono { margin-top:6px; }
 
 /* --- bagian gelap: faktor --- */
-.darksec { background:var(--dark); color:#fff; padding:44px 28px 30px 28px; }
+.darksec { background:var(--dark); color:#fff; padding:56px var(--pad) 48px var(--pad); }
 .darksec .top { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap;
                 border-bottom:1px solid #3A3A3A; padding-bottom:26px; }
 .darksec .dsp { color:#fff; }
@@ -264,6 +271,8 @@ COMPONENT_CSS = """
 
 TABLET_RULES = """
   .hero { grid-template-columns:minmax(0,1fr); min-height:0; }
+  .phead { grid-template-columns:minmax(0,1fr); }
+  .phead .side { justify-content:flex-start; padding:24px 0 0 0; }
   .hero-r { min-height:0; }
   .hero-r .mid { margin-top:8px; }
   .kpis { grid-template-columns:repeat(2, minmax(0,1fr)); }
@@ -281,7 +290,11 @@ TABLET_RULES = """
 """
 MOBILE_RULES = """
   .ui { font-size:14px; }
-  .hero-l { padding:26px 18px 22px 18px; }
+  .ui, :root { --pad:14px; }
+  .lead { text-align:left; }
+  .hero-l { padding:26px var(--pad) 22px var(--pad); }
+  .phead { padding-top:26px; }
+  .phead .txt .dsp, .phead .txt .lead, .hero-l .dsp, .hero-l .lead { margin-top:24px; }
   .hero-r .mid { padding:8px 18px 22px 18px; }
   .ticket { margin:18px; width:calc(100% - 36px); }
   .params { grid-template-columns:repeat(3, minmax(0,1fr)); row-gap:12px; }
@@ -297,7 +310,7 @@ MOBILE_RULES = """
   .cards .card:nth-child(2) { grid-column:auto; grid-row:auto; }
   .mrow { padding:18px; }
   .sc { gap:10px; }
-  .darksec { padding:30px 18px 22px 18px; }
+  .darksec { padding:36px var(--pad) 28px var(--pad); }
   .fr2 { grid-template-columns:minmax(0,1fr); gap:10px; }
   .fr2.axisrow { display:none; }
   .insight { padding:20px 18px; }
@@ -353,6 +366,14 @@ def intro(num, rail_title, rail_sub, eyebrow, title, lead=None, meta_lines=None,
       <div class="dsp h2" role="heading" aria-level="2">{hl(title)}</div>{lead_html}{foot}</div></div>"""
 
 
+def page_head(eyebrow, title, lead, meta_lines):
+    """Pembuka halaman: pola sama dengan hero Dashboard (label, judul besar, deskripsi)."""
+    ml = "".join(f"<div>{esc(x)}</div>" for x in meta_lines)
+    return f"""<div class="ui phead"><div class="txt"><div class="mono eb">{esc(eyebrow)}</div>
+      <div class="dsp h1" role="heading" aria-level="1">{hl(title)}</div><p class="lead">{esc(lead)}</p></div>
+      <div class="side"><div class="mono meta">{ml}</div></div></div>"""
+
+
 def side_intro(eyebrow, title, lead):
     """Judul untuk kolom kiri halaman yang berisi form (gaya bagian kontak referensi)."""
     return f"""<div class="ui"><div class="mono">[ {esc(eyebrow)} ]</div>
@@ -391,7 +412,7 @@ def dashboard(meta, comp, imp, labels, links):
     gain = rf[best_sc] - rf["2. Preprocessing"]
     hero = f"""<div class="ui hero">
       <div class="hero-l">
-        <div class="mono eb">Capstone Bimbingan Karir Data Science · BK-DS-07</div>
+        <div class="mono eb">01 / Dashboard · Capstone BK Data Science · BK-DS-07</div>
         <div class="dsp h1" role="heading" aria-level="1">{hl("Tahu pesanan mana yang *akan diretur*, sebelum terjadi.")}</div>
         <p class="lead">Model machine learning yang memperkirakan peluang sebuah pesanan e-commerce diajukan retur,
         dilatih dari 25.000 data pesanan.</p>
@@ -513,7 +534,7 @@ def dashboard(meta, comp, imp, labels, links):
       <div class="fxgrid"><div class="chart">{''.join(rows)}</div>{insight}</div></div>"""
 
     big_gap = '<div style="height:72px"></div>'
-    return hero + kpis + big_gap + sec1 + big_gap + sec2 + big_gap + dark
+    return f'<div class="bleed">{hero}{kpis}</div>' + big_gap + sec1 + big_gap + sec2 + big_gap + f'<div class="bleed">{dark}</div>'
 
 
 # ------------------------------------------------------------------ prediksi
