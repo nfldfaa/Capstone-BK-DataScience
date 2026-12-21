@@ -1,0 +1,358 @@
+{
+  "model_name": "Random Forest",
+  "scenario": "3. Tuning",
+  "best_params": {
+    "max_depth": 20,
+    "max_features": 0.5,
+    "min_samples_leaf": 17,
+    "min_samples_split": 28,
+    "n_estimators": 158
+  },
+  "metrics": {
+    "Accuracy": 0.855427974947808,
+    "Precision": 0.7091097308488613,
+    "Recall": 0.7150313152400835,
+    "F1-score": 0.7120582120582121
+  },
+  "cv_f1": 0.6984422201306432,
+  "confusion_matrix": [
+    [
+      2593,
+      281
+    ],
+    [
+      273,
+      685
+    ]
+  ],
+  "threshold": 0.5,
+  "comparison": [
+    {
+      "Skenario": "1. Direct",
+      "Model": "Logistic Regression",
+      "Accuracy": 0.9132,
+      "Precision": 0.8849,
+      "Recall": 0.7504,
+      "F1-score": 0.8121,
+      "CV F1": null
+    },
+    {
+      "Skenario": "1. Direct",
+      "Model": "Random Forest",
+      "Accuracy": 0.9636,
+      "Precision": 0.9619,
+      "Recall": 0.8896,
+      "F1-score": 0.9244,
+      "CV F1": null
+    },
+    {
+      "Skenario": "1. Direct",
+      "Model": "Voting (LR+KNN+DT)",
+      "Accuracy": 0.901,
+      "Precision": 0.9304,
+      "Recall": 0.6528,
+      "F1-score": 0.7673,
+      "CV F1": null
+    },
+    {
+      "Skenario": "2. Preprocessing",
+      "Model": "Logistic Regression",
+      "Accuracy": 0.8239,
+      "Precision": 0.6129,
+      "Recall": 0.8017,
+      "F1-score": 0.6947,
+      "CV F1": null
+    },
+    {
+      "Skenario": "2. Preprocessing",
+      "Model": "Random Forest",
+      "Accuracy": 0.858,
+      "Precision": 0.7607,
+      "Recall": 0.6305,
+      "F1-score": 0.6895,
+      "CV F1": null
+    },
+    {
+      "Skenario": "2. Preprocessing",
+      "Model": "Voting (LR+KNN+DT)",
+      "Accuracy": 0.8124,
+      "Precision": 0.6055,
+      "Recall": 0.7161,
+      "F1-score": 0.6561,
+      "CV F1": null
+    },
+    {
+      "Skenario": "3. Tuning",
+      "Model": "Logistic Regression",
+      "Accuracy": 0.8233,
+      "Precision": 0.6123,
+      "Recall": 0.7996,
+      "F1-score": 0.6935,
+      "CV F1": 0.7022
+    },
+    {
+      "Skenario": "3. Tuning",
+      "Model": "Random Forest",
+      "Accuracy": 0.8554,
+      "Precision": 0.7091,
+      "Recall": 0.715,
+      "F1-score": 0.7121,
+      "CV F1": 0.6984
+    },
+    {
+      "Skenario": "3. Tuning",
+      "Model": "Voting (LR+KNN+DT)",
+      "Accuracy": 0.8343,
+      "Precision": 0.6403,
+      "Recall": 0.7693,
+      "F1-score": 0.6989,
+      "CV F1": 0.7017
+    }
+  ],
+  "permutation_importance": [
+    {
+      "fitur": "support_contact_count",
+      "penurunan_F1": 0.30085,
+      "std": 0.00718
+    },
+    {
+      "fitur": "order_amount_hike_pct",
+      "penurunan_F1": 0.09607,
+      "std": 0.00999
+    },
+    {
+      "fitur": "survey_satisfaction_score",
+      "penurunan_F1": 0.08729,
+      "std": 0.00916
+    },
+    {
+      "fitur": "customer_rating",
+      "penurunan_F1": 0.02795,
+      "std": 0.00427
+    },
+    {
+      "fitur": "account_age_months",
+      "penurunan_F1": 0.00451,
+      "std": 0.00167
+    },
+    {
+      "fitur": "estimated_monthly_spend_usd",
+      "penurunan_F1": 0.00415,
+      "std": 0.0015
+    },
+    {
+      "fitur": "package_size",
+      "penurunan_F1": 0.00258,
+      "std": 0.00086
+    },
+    {
+      "fitur": "order_value_band",
+      "penurunan_F1": 0.00171,
+      "std": 0.00087
+    },
+    {
+      "fitur": "promised_delivery_days",
+      "penurunan_F1": 0.00103,
+      "std": 0.00227
+    },
+    {
+      "fitur": "product_category",
+      "penurunan_F1": 0.00089,
+      "std": 0.0014
+    },
+    {
+      "fitur": "order_priority",
+      "penurunan_F1": 0.00081,
+      "std": 0.00209
+    },
+    {
+      "fitur": "locker_distance_km",
+      "penurunan_F1": 0.00071,
+      "std": 0.00196
+    },
+    {
+      "fitur": "shipping_method",
+      "penurunan_F1": 0.00049,
+      "std": 0.00108
+    },
+    {
+      "fitur": "payment_method",
+      "penurunan_F1": 0.00034,
+      "std": 0.0015
+    },
+    {
+      "fitur": "preferred_contact_channel",
+      "penurunan_F1": 0.00019,
+      "std": 0.00267
+    },
+    {
+      "fitur": "delivery_attempts",
+      "penurunan_F1": 0.00011,
+      "std": 0.00051
+    },
+    {
+      "fitur": "customer_segment",
+      "penurunan_F1": -0.0003,
+      "std": 0.00146
+    },
+    {
+      "fitur": "product_weight_kg",
+      "penurunan_F1": -0.00034,
+      "std": 0.0015
+    },
+    {
+      "fitur": "delivery_status",
+      "penurunan_F1": -0.00083,
+      "std": 0.00061
+    },
+    {
+      "fitur": "warehouse_processing_hours",
+      "penurunan_F1": -0.00134,
+      "std": 0.0014
+    }
+  ],
+  "numeric_stats": {
+    "product_weight_kg": {
+      "min": 0.1,
+      "max": 292.6,
+      "median": 0.95
+    },
+    "account_age_months": {
+      "min": 0.0,
+      "max": 21.0,
+      "median": 9.0
+    },
+    "order_value_band": {
+      "min": 0.0,
+      "max": 4.0,
+      "median": 1.0
+    },
+    "promised_delivery_days": {
+      "min": 0.0,
+      "max": 15.0,
+      "median": 6.0
+    },
+    "warehouse_processing_hours": {
+      "min": 1.0,
+      "max": 48.0,
+      "median": 12.0
+    },
+    "customer_rating": {
+      "min": 1.0,
+      "max": 5.0,
+      "median": 3.0
+    },
+    "delivery_attempts": {
+      "min": 1.0,
+      "max": 3.0,
+      "median": 1.0
+    },
+    "survey_satisfaction_score": {
+      "min": 1.0,
+      "max": 10.0,
+      "median": 6.4
+    },
+    "order_amount_hike_pct": {
+      "min": 11.0,
+      "max": 30.0,
+      "median": 16.3
+    },
+    "support_contact_count": {
+      "min": 0.0,
+      "max": 10.0,
+      "median": 1.0
+    },
+    "locker_distance_km": {
+      "min": 0.32,
+      "max": 34.57,
+      "median": 3.3
+    },
+    "estimated_monthly_spend_usd": {
+      "min": 20.0,
+      "max": 737.1,
+      "median": 313.3
+    }
+  },
+  "categories": {
+    "customer_segment": [
+      "Consumer",
+      "Enterprise",
+      "Premium",
+      "Small Business"
+    ],
+    "order_priority": [
+      "High",
+      "Low",
+      "Normal",
+      "Urgent"
+    ],
+    "delivery_status": [
+      "Delayed",
+      "Delivered",
+      "Failed Delivery",
+      "In Transit"
+    ],
+    "package_size": [
+      "Large",
+      "Medium",
+      "Oversized",
+      "Small"
+    ],
+    "product_category": [
+      "Automotive",
+      "Beauty",
+      "Books",
+      "Electronics",
+      "Fashion",
+      "Grocery",
+      "Health & Personal Care",
+      "Home & Kitchen",
+      "Office Supplies",
+      "Pet Supplies",
+      "Sports & Fitness",
+      "Toys"
+    ],
+    "payment_method": [
+      "Bank Transfer",
+      "Cash on Delivery",
+      "Credit Card",
+      "Debit Card",
+      "Digital Wallet",
+      "PayPal"
+    ],
+    "shipping_method": [
+      "Economy",
+      "Express",
+      "International",
+      "Same Day",
+      "Standard"
+    ],
+    "preferred_contact_channel": [
+      "App Push",
+      "Email",
+      "Phone",
+      "SMS"
+    ]
+  },
+  "category_mode": {
+    "customer_segment": "Consumer",
+    "order_priority": "Normal",
+    "delivery_status": "Delivered",
+    "package_size": "Medium",
+    "product_category": "Fashion",
+    "payment_method": "Credit Card",
+    "shipping_method": "Standard",
+    "preferred_contact_channel": "App Push"
+  },
+  "base_return_rate": 0.25002609875769916,
+  "n_train": 15326,
+  "n_test": 3832,
+  "versions": {
+    "python": "3.13.18",
+    "scikit-learn": "1.10.0",
+    "imbalanced-learn": "0.14.2",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3"
+  },
+  "trained_at": "2026-12-21 17:22"
+}
