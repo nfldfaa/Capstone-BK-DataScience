@@ -39,40 +39,46 @@ def display(obj):
 # # Capstone Project Bimbingan Karir Data Science
 # ## Prediksi Pengajuan Retur Pesanan E-Commerce
 # 
-# Nama : Daffa Naufal Athallah<br>
-# NIM : A12.2023.07078<br>
-# Prodi : Sistem Informasi<br>
-# Fakultas : Teknologi Cerdas<br>
-# Kode BK : BK-DS-07
+# ---
 # 
-# **Dataset:** `BK_DS_Ecommerce_Return.csv` (25.000 baris, 27 kolom), sumber [Kaggle](https://www.kaggle.com/datasets/muhaldo/bk-ds-ecommerce-return) · **Target:** `return_requested` (1 = pesanan diajukan retur, 0 = tidak)
+# **Nama** : Daffa Naufal Athallah<br>
+# **NIM** : A12.2023.07078<br>
+# **Prodi** : Sistem Informasi<br>
+# **Fakultas** : Teknologi Cerdas<br>
+# **Kode BK** : BK-DS-07
 # 
-# | Luaran | Link |
-# |---|---|
-# | Aplikasi Streamlit | https://capstone-bk-ds-retur.streamlit.app |
-# | Repositori GitHub | https://github.com/nfldfaa/Capstone-BK-DataScience |
-# | Video YouTube | _menyusul_ |
+# ---
+
+# ### Tautan
 # 
-# ### Latar belakang bisnis
-# Retur menimbulkan biaya pengiriman balik, penanganan ulang barang, dan beban layanan pelanggan. Jika pesanan yang berpotensi diretur bisa dikenali lebih awal, perusahaan dapat memberi perhatian khusus (konfirmasi pesanan, pengecekan kualitas, follow-up layanan) sebelum retur terjadi.
+# - **Dataset (Kaggle)** : [BK DS Ecommerce Return](https://www.kaggle.com/datasets/muhaldo/bk-ds-ecommerce-return)
+# - **Aplikasi Streamlit** : [capstone-bk-ds-retur.streamlit.app](https://capstone-bk-ds-retur.streamlit.app)
+# - **Repositori GitHub** : [nfldfaa/Capstone-BK-DataScience](https://github.com/nfldfaa/Capstone-BK-DataScience)
+# - **Video YouTube** : menyusul
+
+# ### Latar Belakang
 # 
-# ### Alur notebook
-# 1. **EDA**: eksplorasi awal, missing value, audit kualitas data, distribusi target, korelasi.
-# 2. **Direct Modeling**: 3 model dilatih langsung dengan konversi minimal.
-# 3. **Modeling dengan Preprocessing**: pembersihan data, encoding, scaling, penghapusan fitur leakage, SMOTE, semuanya di dalam `Pipeline`.
-# 4. **Hyperparameter Tuning**: `RandomizedSearchCV` + `StratifiedKFold`, metrik F1.
-# 5. **Perbandingan 9 model** dan interpretasi (feature importance).
-# 6. **Penyimpanan model** untuk deployment Streamlit.
+# Retur menimbulkan biaya pengiriman balik, penanganan ulang barang, dan beban layanan pelanggan. Proyek ini membangun model untuk memprediksi apakah sebuah pesanan akan **diajukan retur**, agar perusahaan dapat bertindak lebih awal.
 # 
-# **Tiga kategori model yang dipakai**
-# | Kategori | Model | Alasan |
-# |---|---|---|
-# | Konvensional | Logistic Regression | Baseline linear yang cepat, stabil, dan mudah diinterpretasikan lewat koefisien. |
-# | Ensemble Bagging | Random Forest | Menangkap hubungan non-linear dan interaksi antarfitur, tahan terhadap outlier, menyediakan feature importance. |
-# | Ensemble Voting | VotingClassifier (Logistic Regression + KNN + Decision Tree, *soft voting*) | Menggabungkan tiga model konvensional dengan cara belajar yang berbeda (linear, berbasis jarak, berbasis aturan) sehingga kesalahan satu model bisa ditutup model lain. |
+# - **Dataset** : `BK_DS_Ecommerce_Return.csv`, 25.000 baris, 27 kolom
+# - **Target** : `return_requested` (1 = diajukan retur, 0 = tidak)
+
+# ### Alur Notebook
 # 
-# > Notebook ini dapat dijalankan dari atas ke bawah di Google Colab (**Runtime → Run all**). Dataset dibaca otomatis dari repositori GitHub.
+# 1. **EDA** : eksplorasi awal, missing value, audit kualitas data, distribusi target, korelasi.
+# 2. **Direct Modeling** : 3 model dilatih langsung dengan konversi minimal.
+# 3. **Modeling dengan Preprocessing** : pembersihan data, encoding, scaling, penghapusan fitur leakage, dan SMOTE di dalam `Pipeline`.
+# 4. **Hyperparameter Tuning** : `RandomizedSearchCV` + `StratifiedKFold`, metrik F1.
+# 5. **Perbandingan 9 Model** : evaluasi, pemilihan model terbaik, dan feature importance.
+# 6. **Penyimpanan Model** : untuk deployment Streamlit.
 # 
+# Jalankan notebook dari atas ke bawah lewat **Runtime → Run all**. Dataset dibaca otomatis dari repositori GitHub.
+
+# ### Model yang Dipakai
+# 
+# - **Konvensional — Logistic Regression** : model linear yang cepat, stabil, dan mudah diinterpretasikan.
+# - **Ensemble Bagging — Random Forest** : menangkap hubungan non-linear, tahan terhadap outlier, dan menyediakan feature importance.
+# - **Ensemble Voting — VotingClassifier (LR + KNN + Decision Tree, soft voting)** : menggabungkan tiga model dengan cara belajar berbeda sehingga kesalahan satu model bisa ditutup model lain.
 
 # ## 0. Persiapan
 
