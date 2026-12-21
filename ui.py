@@ -173,19 +173,31 @@ COMPONENT_CSS = """
                 border-bottom:1px solid #3A3A3A; padding-bottom:26px; }
 .darksec .dsp { color:#fff; }
 .darksec .mono { color:#9A9A9A; }
-.tl { display:grid; grid-template-columns:minmax(0, 260px) minmax(0, 1fr); column-gap:24px; }
-.tl .axis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); padding:16px 0 6px 0; }
-.tl .axis span { border-left:1px solid #3A3A3A; padding-left:6px; }
-.tl .lab { padding:16px 0 12px 0; }
-.tl .lab .dsp { font-size:17px; }
-.tl .lab .dsp u { text-decoration:none; border-bottom:2px solid var(--blue); margin-right:10px; }
-.tl .lab .s { color:#9A9A9A; font-size:12.5px; margin-top:6px; }
-.tl .bar { padding:18px 0 12px 0; position:relative; }
-.tl .bar i { display:block; height:11px; background:#4A4A4A; }
-.tl .bar i.on { background-color:var(--blue); background-image:repeating-linear-gradient(135deg, var(--blue) 0 6px, #5571FF 6px 9px); }
-.tl .bar .mono { margin-top:8px; }
-.darksec .bottom { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; border-top:1px solid #3A3A3A;
-                   margin-top:18px; padding-top:18px; }
+.fxgrid { display:grid; grid-template-columns:minmax(0, 1.75fr) minmax(0, 1fr); gap:40px; margin-top:8px; }
+.chart { min-width:0; }
+.fr2 { display:grid; grid-template-columns:minmax(0, 300px) minmax(0, 1fr); gap:24px; align-items:center;
+       padding:14px 0; border-bottom:1px solid #2C2C2C; }
+.fr2:last-child { border-bottom:none; }
+.fr2.axisrow { padding:18px 0 6px 0; border-bottom:none; }
+.fr2 .axis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); margin-right:64px; }
+.fr2 .axis span { border-left:1px solid #3A3A3A; padding-left:6px; }
+.fr2 .lab .dsp { font-size:16px; line-height:1.2; }
+.fr2 .lab .dsp u { text-decoration:none; border-bottom:2px solid var(--blue); margin-right:10px; }
+.fr2 .lab .s { color:#8A8A8A; margin-top:6px; text-transform:none; }
+.trk2 { display:flex; align-items:center; gap:14px; min-width:0; }
+.trk2 i { display:block; height:14px; background:#4A4A4A; flex:none; }
+.trk2 i.on { background-color:var(--blue); background-image:repeating-linear-gradient(135deg, var(--blue) 0 6px, #5571FF 6px 9px); }
+.trk2 .val { color:#BDBDBD; width:50px; flex:none; }
+.insight { background:#262626; padding:26px 26px 28px 26px; display:flex; flex-direction:column; }
+.insight .reco { margin-top:auto; padding-top:2px; }
+.insight .ist { margin-bottom:24px; }
+.insight .dsp { color:#fff; }
+.insight .ist { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); border-top:1px solid #3A3A3A; margin-top:24px; }
+.insight .ist > div { padding:16px 12px 0 0; }
+.insight .ist .v { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:800; font-size:44px; line-height:1; color:#fff; }
+.insight .ist .v small { font-size:.4em; margin-left:.15em; }
+.insight .ist .mono { margin-top:8px; }
+.reco.dk { color:#DADADA; }
 
 /* --- form dan hasil prediksi --- */
 .res { background:var(--panel); padding:22px 22px 24px 22px; }
@@ -253,7 +265,8 @@ TABLET_RULES = """
   .cards .card:nth-child(2) { grid-column:1 / 3; grid-row:2; }
   .mrow { grid-template-columns:minmax(0,1fr); gap:14px; }
   .mrow .m3 { text-align:left; }
-  .tl { grid-template-columns:minmax(0, 190px) minmax(0,1fr); }
+  .fxgrid { grid-template-columns:minmax(0,1fr); gap:28px; }
+  .fr2 { grid-template-columns:minmax(0, 230px) minmax(0,1fr); }
   .foot4 { grid-template-columns:repeat(2, minmax(0,1fr)); }
   .krow { grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); }
   .krow .r { grid-column:1 / 3; text-align:left; }
@@ -277,10 +290,10 @@ MOBILE_RULES = """
   .mrow { padding:18px; }
   .sc { gap:10px; }
   .darksec { padding:30px 18px 22px 18px; }
-  .tl { grid-template-columns:minmax(0,1fr); }
-  .tl .axis-wrap { display:none; }
-  .tl .lab { padding:16px 0 0 0; }
-  .tl .bar { padding:8px 0 10px 0; }
+  .fr2 { grid-template-columns:minmax(0,1fr); gap:10px; }
+  .fr2.axisrow { display:none; }
+  .insight { padding:20px 18px; }
+  .insight .ist .v { font-size:34px; }
   .krow { grid-template-columns:minmax(0,1fr); gap:8px; padding:16px 18px; }
   .krow .r { grid-column:auto; }
   .foot4 { grid-template-columns:minmax(0,1fr); gap:18px; }
@@ -326,13 +339,13 @@ def intro(num, rail_title, rail_sub, eyebrow, title, lead=None, meta_lines=None,
     return f"""<div class="ui sec"><div class="rail"><div class="mono blue">{esc(num)} /</div>
       <div class="t">{esc(rail_title)}</div>{sub}</div>
       <div class="panel cut intro"><div class="mono">[ {esc(eyebrow)} ]</div>
-      <h1 class="dsp h2">{hl(title)}</h1>{lead_html}{foot}</div></div>"""
+      <div class="dsp h2" role="heading" aria-level="2">{hl(title)}</div>{lead_html}{foot}</div></div>"""
 
 
 def side_intro(eyebrow, title, lead):
     """Judul untuk kolom kiri halaman yang berisi form (gaya bagian kontak referensi)."""
     return f"""<div class="ui"><div class="mono">[ {esc(eyebrow)} ]</div>
-      <h1 class="dsp h2 mt24">{hl(title)}</h1><p class="lead mt24">{esc(lead)}</p></div>"""
+      <div class="dsp h2 mt24" role="heading" aria-level="1">{hl(title)}</div><p class="lead mt24">{esc(lead)}</p></div>"""
 
 
 def group_head(num, title, tag=None):
@@ -368,7 +381,7 @@ def dashboard(meta, comp, imp, labels, links):
     hero = f"""<div class="ui hero">
       <div class="hero-l">
         <div class="mono eb">Capstone Bimbingan Karir Data Science · BK-DS-07</div>
-        <h1 class="dsp h1">{hl("Tahu pesanan mana yang *akan diretur*, sebelum terjadi.")}</h1>
+        <div class="dsp h1" role="heading" aria-level="1">{hl("Tahu pesanan mana yang *akan diretur*, sebelum terjadi.")}</div>
         <p class="lead">Model machine learning yang memperkirakan peluang sebuah pesanan e-commerce diajukan retur,
         dilatih dari 25.000 data pesanan.</p>
         <div class="cta"><div class="mono">Langkah pertama · lihat cara modelnya dibuat</div>
@@ -457,19 +470,36 @@ def dashboard(meta, comp, imp, labels, links):
     # --- bagian gelap: faktor berpengaruh
     top = imp.head(6).reset_index(drop=True)
     vmax = float(np.ceil(top["penurunan_F1"].max() * 10) / 10) or 0.1
-    ticks = "".join(f'<span class="mono">{vmax * k / 4:.3f}</span>' for k in range(4))
-    trs = [f'<div class="axis-wrap"></div><div class="axis-wrap"><div class="axis">{ticks}</div></div>']
+    ticks = "".join(f'<span class="mono">{vmax * k / 4:.2f}</span>' for k in range(4))
+    rows = [f'<div class="fr2 axisrow"><span></span><div class="axis">{ticks}</div></div>']
     for i, row in top.iterrows():
-        w = max(1.5, 100 * max(row["penurunan_F1"], 0) / vmax)
-        trs.append(f"""<div class="lab"><div class="dsp"><u>{i + 1:02d}</u>{esc(labels.get(row['fitur'], row['fitur']))}</div>
-          <div class="s">{esc(row['fitur'])}</div></div>
-          <div class="bar"><i class="{'on' if i == 0 else ''}" style="width:{w:.1f}%"></i>
-          <div class="mono" style="{'color:#8FA2FF' if i == 0 else ''}">F1 turun {row['penurunan_F1']:.3f}</div></div>""")
-    dark = f"""<div class="ui darksec"><div class="top"><h2 class="dsp h2">Apa yang memicu retur?</h2>
-      <span class="mono">Permutation importance · 6 fitur teratas</span></div>
-      <div class="tl">{''.join(trs)}</div>
-      <div class="bottom"><span class="mono" style="color:#8FA2FF">→ Pelanggan yang sering menghubungi layanan dukungan paling berisiko retur</span>
-      <span class="mono">[ Makin panjang bar, makin besar pengaruhnya ]</span></div></div>"""
+        w = max(1.0, 100 * max(row["penurunan_F1"], 0) / vmax)
+        on = i == 0
+        rows.append(f"""<div class="fr2"><div class="lab"><div class="dsp"><u>{i + 1:02d}</u>{esc(labels.get(row['fitur'], row['fitur']))}</div>
+          <div class="mono s">{esc(row['fitur'])}</div></div>
+          <div class="trk2"><i class="{'on' if on else ''}" style="width:calc((100% - 64px) * {w / 100:.4f})"></i>
+          <span class="mono val" style="{'color:#C9D2FF' if on else ''}">{row['penurunan_F1']:.3f}</span></div></div>""")
+    pos = imp["penurunan_F1"].clip(lower=0)
+    total = pos.sum() or 1
+    first = top.iloc[0]
+    share_top = pos.iloc[0] / total
+    grp = ["support_contact_count", "survey_satisfaction_score", "customer_rating"]
+    share_grp = pos[imp["fitur"].isin(grp)].sum() / total
+    ratio = first["penurunan_F1"] / max(top.iloc[1]["penurunan_F1"], 1e-9)
+    insight = f"""<div class="insight"><div class="mono">[ Cara membaca ]</div>
+      <div class="dsp h3 mt16">Satu fitur <mark>mendominasi</mark>.</div>
+      <p class="body mt16" style="color:#BDBDBD">Setiap fitur diacak satu per satu, lalu dilihat seberapa jauh F1 turun.
+      Saat <b style="color:#fff">{esc(labels.get(first['fitur'], first['fitur']).lower())}</b> diacak, F1 turun
+      {first['penurunan_F1']:.3f}, sekitar {ratio:.0f}× fitur kedua.</p>
+      <div class="ist">
+        <div><div class="v">{share_top * 100:.0f}<small>%</small></div><div class="mono">Porsi pengaruh fitur teratas</div></div>
+        <div><div class="v">{share_grp * 100:.0f}<small>%</small></div><div class="mono">Porsi kelompok layanan &amp; kepuasan</div></div>
+      </div>
+      <div class="reco dk"><div class="mono" style="color:#fff">Artinya</div><div class="mt8">Pelanggan yang sering menghubungi
+      layanan dukungan dan memberi skor kepuasan rendah perlu dipantau lebih dulu.</div></div></div>"""
+    dark = f"""<div class="ui darksec"><div class="top"><div class="dsp h2" role="heading" aria-level="2">Apa yang memicu retur?</div>
+      <span class="mono">Permutation importance · 6 fitur teratas · F1 turun saat fitur diacak</span></div>
+      <div class="fxgrid"><div class="chart">{''.join(rows)}</div>{insight}</div></div>"""
 
     big_gap = '<div style="height:72px"></div>'
     return hero + kpis + big_gap + sec1 + big_gap + sec2 + big_gap + dark
