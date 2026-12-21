@@ -21,6 +21,7 @@ META_PATH = BASE / "model" / "metadata.json"
 REPO_URL = "https://github.com/nfldfaa/Capstone-BK-DataScience"
 COLAB_URL = "https://colab.research.google.com/github/nfldfaa/Capstone-BK-DataScience/blob/main/Capstone_BK_DS_Prediksi_Retur.ipynb"
 KAGGLE_URL = "https://www.kaggle.com/datasets/muhaldo/bk-ds-ecommerce-return"
+YOUTUBE_URL = ""  # isi dengan link video presentasi setelah diunggah; selama kosong, tombolnya nonaktif
 IDENTITAS = {
     "Nama": "Daffa Naufal Athallah",
     "NIM": "A12.2023.07078",
@@ -28,7 +29,8 @@ IDENTITAS = {
     "Fakultas": "Teknologi Cerdas",
     "Kode BK": "BK-DS-07",
 }
-LINKS = [("code", "Notebook Colab", COLAB_URL), ("folder_open", "Repositori GitHub", REPO_URL), ("database", "Dataset Kaggle", KAGGLE_URL)]
+LINKS = [("code", "Notebook Colab", COLAB_URL), ("folder_open", "Repositori GitHub", REPO_URL), ("database", "Dataset Kaggle", KAGGLE_URL),
+         ("smart_display", "Video YouTube", YOUTUBE_URL)]
 
 st.set_page_config(page_title="Prediksi Retur Pesanan", page_icon=":material/assignment_return:", layout="wide",
                    initial_sidebar_state="collapsed")
@@ -311,7 +313,7 @@ def page_dashboard():
 
 # ================================================================ halaman: prediksi
 def page_prediksi():
-    html(ui.page_head("02 / Prediksi · satu pesanan", "Cek *satu pesanan*, lihat peluang returnya.",
+    html(ui.page_head("02 / Prediksi · satu pesanan", ["Cek *satu pesanan*,", "lihat peluang", "returnya."],
                       "Isi 20 fitur pesanan atau pakai contoh yang tersedia, lalu tekan prediksi. Model menghitung "
                       "peluang retur, tingkat risiko, dan faktor yang paling memengaruhinya.",
                       [f"Model {meta['model_name']}", f"Ambang keputusan {THRESHOLD:.0%}", "20 fitur input"]))
@@ -354,7 +356,7 @@ def page_prediksi():
 
 # ================================================================ halaman: massal
 def page_massal():
-    html(ui.page_head("03 / Prediksi massal · file CSV", "Unggah *satu file*, prediksi semua pesanannya.",
+    html(ui.page_head("03 / Prediksi massal · file CSV", ["Unggah *satu file*,", "prediksi semua", "pesanannya."],
                       "Cocok untuk memeriksa ratusan pesanan sekaligus. Nilai berantakan seperti ?, HIGH, atau Oct-49 "
                       "dirapikan otomatis, lalu setiap baris mendapat peluang retur dan label prediksinya.",
                       ["Format CSV", "20 kolom fitur", "Hasil bisa diunduh"]))
@@ -425,7 +427,7 @@ def value_range(f):
 
 
 def page_kamus():
-    html(ui.page_head("04 / Kamus fitur · 20 fitur", "Kenali *20 fitur* yang dibaca model.",
+    html(ui.page_head("04 / Kamus fitur · 20 fitur", ["Kenali *20 fitur*", "yang dibaca model."],
                       "Arti setiap kolom yang dipakai model, beserta rentang nilainya di data latih. Kolom yang "
                       "dibuang saat preprocessing dicantumkan di bagian akhir beserta alasannya.",
                       ["4 kelompok fitur", f"{len(DROPPED)} kolom tidak dipakai", "Rentang dari data latih"]))

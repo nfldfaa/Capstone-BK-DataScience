@@ -70,6 +70,8 @@ COMPONENT_CSS = """
             font-family:'JetBrains Mono', monospace; font-size:12px; text-transform:uppercase; letter-spacing:.06em;
             padding:11px 14px; line-height:1; background:#fff; }
 .btn-line:hover { background:var(--ink); color:#fff !important; }
+.btn-line.off, .btn-line.off:hover { border-color:var(--line); color:#ABABAB !important; background:#fff; cursor:not-allowed; }
+.mono.off { color:#ABABAB !important; cursor:not-allowed; }
 .btn:focus-visible, .btn-line:focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
 .tag { display:inline-block; font-family:'JetBrains Mono', monospace; font-size:11px; text-transform:uppercase;
        letter-spacing:.06em; padding:6px 9px; line-height:1; white-space:nowrap; }
@@ -108,9 +110,12 @@ COMPONENT_CSS = """
 .hero-l .cta .mono { margin-bottom:12px; }
 .hero-l .links { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
 .bleed { margin:0 calc(-1 * var(--pad)); }
+.fitbox { container-type:inline-size; }
+.dsp.fit { font-size:calc((100vw - 2 * var(--pad)) * 0.512 * var(--fit)); font-size:calc(100cqw * var(--fit) * 0.995); line-height:1; }
+.dsp.fit .ln { display:block; white-space:nowrap; }
 .phead { display:grid; grid-template-columns:minmax(0, 1.05fr) minmax(0, 1fr); padding-top:38px; }
 .phead .txt .eb, .hero-l .eb { border-bottom:1px solid var(--line); padding-bottom:14px; }
-.phead .txt .dsp { margin-top:34px; }
+.phead .txt .dsp, .hero-l .dsp.fit { margin-top:34px; }
 .phead .txt .lead { margin-top:34px; }
 .phead .txt .lead, .hero-l .lead { max-width:none; }
 .phead .side { display:flex; align-items:flex-end; justify-content:flex-end; padding-left:40px; }
@@ -251,7 +256,7 @@ COMPONENT_CSS = """
 .sfoot .l { display:flex; align-items:center; gap:14px; }
 .sfoot .lg { width:22px; height:22px; background:var(--blue); border-bottom-left-radius:8px; flex:none; }
 .sfoot .r { display:flex; gap:22px; flex-wrap:nowrap; flex:none; }
-.sfoot .r a, .sfoot .l .mono { white-space:nowrap; }
+.sfoot .r a, .sfoot .r span, .sfoot .l .mono { white-space:nowrap; }
 .sfoot a { text-decoration:none !important; }
 .sfoot a:hover { color:var(--blue) !important; }
 .foot4 { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:24px; border-top:1px solid var(--line); padding-top:22px; }
@@ -273,6 +278,7 @@ TABLET_RULES = """
   .hero { grid-template-columns:minmax(0,1fr); min-height:0; }
   .phead { grid-template-columns:minmax(0,1fr); }
   .phead .side { justify-content:flex-start; padding:24px 0 0 0; }
+  .dsp.fit { font-size:calc((100vw - 2 * var(--pad)) * var(--fit)); font-size:calc(100cqw * var(--fit) * 0.995); }
   .hero-r { min-height:0; }
   .hero-r .mid { margin-top:8px; }
   .kpis { grid-template-columns:repeat(2, minmax(0,1fr)); }
@@ -346,7 +352,33 @@ def pct(v, digits=1):
     return f"{v * 100:.{digits}f}"
 
 
+# ------------------------------------------------------------------ judul selebar garis
+# Lebar huruf Archivo Expanded ExtraBold (satuan em), untuk menghitung ukuran judul agar baris
+# terpanjangnya pas sepanjang garis label di atasnya.
+ADVANCE = {'A': 0.933, 'B': 0.914, 'C': 0.942, 'D': 0.933, 'E': 0.863, 'F': 0.799, 'G': 1.012, 'H': 0.989, 'I': 0.373, 'J': 0.734, 'K': 0.951, 'L': 0.754, 'M': 1.148, 'N': 0.988, 'O': 1.013, 'P': 0.861, 'Q': 1.013, 'R': 0.932, 'S': 0.867, 'T': 0.848, 'U': 0.968, 'V': 0.904, 'W': 1.213, 'X': 0.94, 'Y': 0.918, 'Z': 0.857, '0': 0.786, '1': 0.703, '2': 0.783, '3': 0.789, '4': 0.781, '5': 0.789, '6': 0.791, '7': 0.726, '8': 0.803, '9': 0.791, ' ': 0.304, '.': 0.349, ',': 0.349, '-': 0.416, '?': 0.715, '!': 0.358, '&': 1.001, '%': 1.132, '(': 0.371, ')': 0.371, '/': 0.308, ':': 0.344, '+': 0.736}
+
+
+def line_em(text):
+    t = text.replace("*", "").upper()
+    marks = text.count("*") // 2
+    return sum(ADVANCE.get(c, 0.8) for c in t) - 0.01 * len(t) + 0.14 * marks
+
+
+def fit_title(lines, level=1):
+    """Judul besar yang ukurannya mengikuti lebar kolom: baris terpanjang = selebar kolom."""
+    fit = 1 / max(line_em(x) for x in lines)
+    body = "".join(f'<span class="ln">{hl(x)}</span>' for x in lines)
+    return (f'<div class="dsp fit" role="heading" aria-level="{level}" style="--fit:{fit:.5f}">{body}</div>')
+
+
 # ------------------------------------------------------------------ kerangka
+def link_html(text, url, cls):
+    """Tautan keluar. Tanpa URL, tautan tampil nonaktif (misalnya video yang belum diunggah)."""
+    if not url:
+        return (f'<span class="{cls} off" aria-disabled="true" title="Belum tersedia">{esc(text)} · segera</span>')
+    return f'<a class="{cls}" href="{url}" target="_blank" rel="noopener">{esc(text)} ↗</a>'
+
+
 def brand(name):
     return f'<div class="ui brand"><span class="lg" aria-hidden="true"></span><span class="wm">{esc(name)}</span></div>'
 
@@ -366,11 +398,11 @@ def intro(num, rail_title, rail_sub, eyebrow, title, lead=None, meta_lines=None,
       <div class="dsp h2" role="heading" aria-level="2">{hl(title)}</div>{lead_html}{foot}</div></div>"""
 
 
-def page_head(eyebrow, title, lead, meta_lines):
+def page_head(eyebrow, lines, lead, meta_lines):
     """Pembuka halaman: pola sama dengan hero Dashboard (label, judul besar, deskripsi)."""
     ml = "".join(f"<div>{esc(x)}</div>" for x in meta_lines)
-    return f"""<div class="ui phead"><div class="txt"><div class="mono eb">{esc(eyebrow)}</div>
-      <div class="dsp h1" role="heading" aria-level="1">{hl(title)}</div><p class="lead">{esc(lead)}</p></div>
+    return f"""<div class="ui phead"><div class="txt fitbox"><div class="mono eb">{esc(eyebrow)}</div>
+      {fit_title(lines)}<p class="lead">{esc(lead)}</p></div>
       <div class="side"><div class="mono meta">{ml}</div></div></div>"""
 
 
@@ -401,8 +433,7 @@ def dashboard(meta, comp, imp, labels, links):
     colab = links[0][2]
 
     # --- hero
-    link_btns = "".join(f'<a class="btn-line" href="{u}" target="_blank" rel="noopener">{esc(t)} ↗</a>'
-                        for _, t, u in links[1:])
+    link_btns = "".join(link_html(t, u, "btn-line") for _, t, u in links[1:])
     params = meta["best_params"]
     plabel = {"n_estimators": "Pohon", "max_depth": "Kedalaman", "max_features": "Fitur/split",
               "min_samples_split": "Min. split", "min_samples_leaf": "Min. daun"}
@@ -411,9 +442,9 @@ def dashboard(meta, comp, imp, labels, links):
                                         if kv[0] in plabel else 9))
     gain = rf[best_sc] - rf["2. Preprocessing"]
     hero = f"""<div class="ui hero">
-      <div class="hero-l">
+      <div class="hero-l fitbox">
         <div class="mono eb">01 / Dashboard · Capstone BK Data Science · BK-DS-07</div>
-        <div class="dsp h1" role="heading" aria-level="1">{hl("Tahu pesanan mana yang *akan diretur*, sebelum terjadi.")}</div>
+        {fit_title(["Tahu pesanan mana", "yang *akan diretur*,", "sebelum terjadi."])}
         <p class="lead">Model machine learning yang memperkirakan peluang sebuah pesanan e-commerce diajukan retur,
         dilatih dari 25.000 data pesanan.</p>
         <div class="cta"><div class="mono">Langkah pertama · lihat cara modelnya dibuat</div>
@@ -627,7 +658,7 @@ def kamus_section(num, title, sub, rows):
 # ------------------------------------------------------------------ footer
 def footer(identitas, links):
     ids = " · ".join(esc(v) for k, v in identitas.items() if k != "Nama")
-    lk = "".join(f'<a class="mono ink" href="{u}" target="_blank" rel="noopener">{esc(t)} ↗</a>' for _, t, u in links)
+    lk = "".join(link_html(t, u, "mono ink") for _, t, u in links)
     return f"""<div class="ui sfoot"><div class="l"><span class="lg" aria-hidden="true"></span><div>
       <div class="dsp h4">{esc(identitas['Nama'])}</div><div class="mono mt8">{ids}</div></div></div>
       <nav class="r" aria-label="Tautan proyek">{lk}</nav></div>"""
