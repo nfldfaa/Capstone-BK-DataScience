@@ -131,15 +131,25 @@ header[data-testid="stHeader"] { display:none; }
 /* bar atas */
 div.st-key-topbar { margin:0 -24px; padding:12px 24px; border-bottom:1px solid var(--line); background:#fff;
   position:sticky; top:0; z-index:50; }
-div.st-key-topbar [role="radiogroup"] { gap:2px; flex-wrap:nowrap; }
-div.st-key-topbar [role="radiogroup"] label { margin:0; padding:10px 12px; cursor:pointer; border-bottom:2px solid transparent; }
-div.st-key-topbar [role="radiogroup"] label > div:first-child { display:none; }
+div.st-key-topbar [role="radiogroup"] { gap:4px; flex-wrap:nowrap; }
+div.st-key-topbar [role="radiogroup"] label { margin:0; padding:10px 14px; cursor:pointer; border-bottom:2px solid transparent;
+  transition:background .2s, border-color .2s; }
+/* sembunyikan titik bulat radio: hanya teks menu yang tampil */
+div.st-key-topbar [role="radiogroup"] label > div:first-child:not(:has(p)),
+div.st-key-topbar [data-testid="stRadioOption"] div:has(> div:empty):not(:has(p)),
+div.st-key-topbar [role="radiogroup"] input + div:not(:has(p)) { display:none !important; }
 div.st-key-topbar [role="radiogroup"] label p { font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.06em;
   text-transform:uppercase; color:var(--t2); white-space:nowrap; }
+div.st-key-topbar [role="radiogroup"] label:hover { background:linear-gradient(180deg, rgba(242,242,242,0) 0%, #F2F2F2 100%); }
 div.st-key-topbar [role="radiogroup"] label:hover p { color:var(--ink); }
-div.st-key-topbar [role="radiogroup"] label:has(input:checked) { border-bottom-color:var(--blue); }
-div.st-key-topbar [role="radiogroup"] label:has(input:checked) p { color:var(--ink); }
-div.st-key-topbar [role="radiogroup"] label:has(input:focus-visible) { outline:2px solid var(--blue); }
+div.st-key-topbar [role="radiogroup"] label:has(input:checked),
+div.st-key-topbar [role="radiogroup"] label[data-selected="true"] {
+  background:linear-gradient(180deg, rgba(43,78,255,0) 0%, rgba(43,78,255,.10) 50%, rgba(43,78,255,.24) 100%);
+  border-bottom-color:var(--blue); }
+div.st-key-topbar [role="radiogroup"] label:has(input:checked) p,
+div.st-key-topbar [role="radiogroup"] label[data-selected="true"] p { color:var(--blue); font-weight:500; }
+div.st-key-topbar [role="radiogroup"] label:has(input:focus-visible),
+div.st-key-topbar [role="radiogroup"] label[data-focus-visible="true"] { outline:2px solid var(--blue); outline-offset:-2px; }
 div.st-key-tright [data-testid="stPopover"] button { background:var(--ink); color:#fff; border:none; border-radius:0;
   min-height:40px; padding:0 16px; }
 div.st-key-tright [data-testid="stPopover"] button p { font-family:'JetBrains Mono', monospace; font-size:12px;
