@@ -39,7 +39,11 @@ def display(obj):
 # # Capstone Project Bimbingan Karir Data Science
 # ## Prediksi Pengajuan Retur Pesanan E-Commerce
 # 
-# **Disusun oleh:** Daffa Naufal Athallah
+# Nama : Daffa Naufal Athallah<br>
+# NIM : A12.2023.07078<br>
+# Prodi : Sistem Informasi<br>
+# Fakultas : Teknologi Cerdas<br>
+# Kode BK : BK-DS-07
 # 
 # **Dataset:** `BK_DS_Ecommerce_Return.csv` (25.000 baris, 27 kolom) · **Target:** `return_requested` (1 = pesanan diajukan retur, 0 = tidak)
 # 
@@ -67,6 +71,8 @@ def display(obj):
 
 # ## 0. Persiapan
 
+# `imbalanced-learn` dipasang untuk **SMOTE** dan Pipeline yang mendukung resampling.
+
 # In[1]:
 
 
@@ -74,12 +80,21 @@ def display(obj):
 # imbalanced-learn dipasang untuk SMOTE (oversampling di dalam Pipeline).
 
 
-# File `retur_utils.py` berisi fungsi pembersihan data dan transformer kustom. File yang sama dipakai oleh aplikasi Streamlit, sehingga model yang disimpan dapat dimuat ulang di aplikasi.
+# File `retur_utils.py` berisi fungsi pembersihan data yang dipakai bersama oleh notebook dan aplikasi Streamlit, sehingga model yang disimpan bisa dimuat ulang di aplikasi.
+# 
+# Isi utama file ini:
+# - **`clean_dataframe()`**: aturan pembersihan yang tidak mempelajari statistik apa pun dari data, yaitu mengubah placeholder (`?`, `-`, `tidak diisi`) menjadi NaN, menyeragamkan penulisan kategori, mengubah teks angka menjadi numerik (`"5 months"` → 5, `"Oct-49"` → `10-49`), mengubah nilai di luar rentang logis menjadi NaN, dan membuang kolom leakage/tidak relevan.
+# - **`DataCleaner`**: membungkus `clean_dataframe()` agar bisa menjadi langkah pertama di `Pipeline`.
+# - **`IQRClipper`**: memotong outlier ke batas Q1 − 1,5·IQR dan Q3 + 1,5·IQR. Batas ini **dihitung dari data latih** saat `fit`, lalu dipakai apa adanya untuk data uji.
 
 # In[2]:
 
 
 
+
+# Sel ini mengimpor library untuk olah data (`pandas`, `numpy`), visualisasi (`matplotlib`, `seaborn`), pemodelan (`sklearn`), dan penanganan imbalance (`imblearn`).
+# 
+# `RANDOM_STATE = 42` dipakai di semua proses acak (split, model, SMOTE, tuning) supaya hasil notebook **bisa direproduksi**: dijalankan berulang kali hasilnya tetap sama.
 
 # In[3]:
 
@@ -132,6 +147,8 @@ plt.rcParams["figure.dpi"] = 100
 print("pandas", pd.__version__, "| scikit-learn", sklearn.__version__, "| imbalanced-learn", imblearn.__version__)
 
 
+# Dataset dibaca dari file lokal jika tersedia (misalnya file yang diunggah ke panel *Files* Colab). Jika tidak ada, dataset diambil langsung dari repositori GitHub, sehingga notebook tetap bisa dijalankan tanpa mengunggah apa pun.
+
 # In[4]:
 
 
@@ -145,8 +162,12 @@ print("Ukuran data :", df_raw.shape)
 
 
 # # 1. Exploratory Data Analysis (EDA)
+# 
+# EDA bertujuan **memahami data sebelum membuat model**: seperti apa isi tiap kolom, seberapa bersih datanya, bagaimana distribusi target, dan fitur mana yang tampak berhubungan dengan retur. Temuan di bagian ini menjadi dasar semua keputusan preprocessing di bagian 3.
 
 # ### 1.1 Eksplorasi awal: 5 baris pertama, `info()`, dan `describe()`
+
+# **`head()`** menampilkan 5 baris pertama untuk melihat bentuk data secara langsung: nama kolom, contoh nilai, dan apakah ada isian yang aneh.
 
 # In[5]:
 
@@ -154,11 +175,17 @@ print("Ukuran data :", df_raw.shape)
 print(df_raw.head())
 
 
+# **`info()`** menampilkan jumlah baris, tipe data, dan jumlah nilai tidak kosong (*non-null*) per kolom. Yang perlu diperhatikan: kolom yang seharusnya angka tetapi bertipe teks (`object`/`str`), dan kolom yang jumlah *non-null*-nya kurang dari 25.000 (berarti ada nilai kosong).
+
 # In[6]:
 
 
 df_raw.info()
 
+
+# **`describe()`** meringkas statistik kolom numerik: jumlah data (`count`), rata-rata (`mean`), simpangan baku (`std`), nilai minimum, kuartil (25%, 50% = median, 75%), dan nilai maksimum. Nilai minimum/maksimum yang jauh dari kuartil adalah tanda awal adanya outlier atau salah input.
+# 
+# Untuk kolom teks, `describe(exclude="number")` menampilkan jumlah nilai unik (`unique`), nilai yang paling sering muncul (`top`), dan frekuensinya (`freq`). Jumlah nilai unik yang terlalu banyak untuk kolom kategori adalah tanda penulisan yang tidak konsisten.
 
 # In[7]:
 
@@ -179,6 +206,8 @@ print(df_raw.describe(exclude="number").T)
 
 # ### 1.2 Identifikasi missing value
 
+# *Missing value* adalah sel yang tidak berisi data. Jika tidak ditangani, sebagian besar model scikit-learn akan error. Langkah pertama adalah menghitung **persentase NaN per kolom** (`isna().mean() × 100`) lalu memvisualisasikannya dengan diagram batang agar kolom bermasalah langsung terlihat.
+
 # In[9]:
 
 
@@ -196,6 +225,8 @@ plt.xticks(rotation=75, ha="right"); plt.tight_layout(); plt.show()
 
 
 # NaN hanya muncul di 6 kolom. Namun, banyak kolom teks berisi **placeholder** yang sebenarnya juga berarti kosong: `"?"`, `"-"`, dan `"tidak diisi"`. Placeholder ini tidak terhitung oleh `isna()`, sehingga missing value yang sebenarnya lebih banyak.
+
+# Sel berikut menghitung juga *missing value* tersembunyi, yaitu placeholder yang diisi sebagai teks. Batang merah adalah NaN asli, batang gelap adalah placeholder. Gabungan keduanya menunjukkan kondisi kosong yang sebenarnya.
 
 # In[10]:
 
@@ -222,6 +253,13 @@ plt.xticks(rotation=75, ha="right"); plt.tight_layout(); plt.show()
 
 # **a. Duplikasi**
 
+# Duplikat diperiksa dengan tiga cara:
+# 1. **Semua kolom identik**: duplikat persis.
+# 2. **`order_id` berulang**: satu pesanan tercatat dua kali dengan ID yang sama.
+# 3. **Semua kolom identik kecuali `order_id`**: pesanan yang sama tercatat ulang dengan ID baru. Cara ketiga penting karena `order_id` selalu unik sehingga bisa menyembunyikan duplikat.
+# 
+# Terakhir dicek apakah ada duplikat yang targetnya berbeda. Jika ada, data tersebut saling bertentangan dan perlu keputusan khusus.
+
 # In[11]:
 
 
@@ -242,6 +280,8 @@ print(f"Kelompok duplikat dengan target berbeda    : {(grp > 1).sum()}")
 
 # **b. Konsistensi penulisan kategori**
 
+# Kolom kategori seharusnya hanya berisi sedikit nilai baku. Tabel di bawah membandingkan jumlah nilai unik **sebelum** dan **sesudah** penulisan dirapikan (huruf diseragamkan dan spasi dihapus). Selisih yang besar berarti banyak variasi penulisan untuk kategori yang sama. Jika tidak dirapikan, model akan menganggap `High` dan `high` sebagai dua kategori berbeda.
+
 # In[12]:
 
 
@@ -260,6 +300,8 @@ print(df_raw["order_priority"].value_counts().to_dict())
 # Satu kategori ditulis dengan banyak cara: huruf besar/kecil (`NORMAL`, `normal`), spasi di awal/akhir (`" High"`, `"Edmonton "`). Misalnya `order_priority` punya 23 nilai unik padahal kategori aslinya hanya 4 (*Low, Normal, High, Urgent*).
 
 # **c. Nilai tidak wajar (placeholder dan di luar rentang logis)**
+
+# Nilai tidak wajar dicek berdasarkan **rentang logis** setiap kolom: rating hanya boleh 1-5, lama proses gudang tidak mungkin negatif, dan seterusnya. Boxplot di kiri memperlihatkan nilai ekstrem `warehouse_processing_hours`, histogram di kanan memperlihatkan sebaran nilai yang wajar.
 
 # In[13]:
 
@@ -285,6 +327,8 @@ plt.tight_layout(); plt.show()
 
 # **d. Format data yang tidak sesuai**
 
+# Format data dicek dengan melihat contoh nilai kolom yang tipenya tidak sesuai harapan.
+
 # In[14]:
 
 
@@ -302,6 +346,10 @@ print("\norder_date (contoh):", df_raw["order_date"].head(5).tolist(), "| tipe:"
 
 # **e. Potensi data leakage**
 
+# **Data leakage** terjadi ketika model dilatih dengan informasi yang **tidak akan tersedia saat prediksi dilakukan**, biasanya karena informasi itu baru muncul setelah target terjadi. Model seperti ini mendapat skor sangat tinggi saat diuji, tetapi gagal di dunia nyata.
+# 
+# Tabel silang di bawah membandingkan apakah `return_reason` terisi dengan nilai target.
+
 # In[15]:
 
 
@@ -315,6 +363,11 @@ print("Tingkat retur bila return_reason kosong :", round(df_raw.loc[df_raw.retur
 # `return_reason` (alasan retur) terisi pada 87% pesanan yang diretur dan hanya 4% pesanan yang tidak diretur. Secara bisnis, alasan retur **baru diketahui setelah pelanggan mengajukan retur**, jadi kolom ini tidak tersedia saat prediksi dibutuhkan. Memakainya sebagai fitur sama dengan "mengintip jawaban". Kolom ini adalah **sumber data leakage** dan harus dibuang.
 
 # **f. Kolom dengan informasi minim**
+
+# Beberapa kolom diperiksa apakah membawa informasi yang berguna:
+# - **`customer_city`** diuji dengan **chi-square** (apakah tingkat retur berbeda antarkota) dan **Cramér's V** (seberapa kuat hubungannya, skala 0-1; di bawah 0,1 dianggap sangat lemah). Dengan ~100 kategori, p-value mudah kecil meskipun hubungannya lemah, jadi kekuatan hubungan (Cramér's V) lebih penting untuk dilihat.
+# - **`product_certification`** dan **`origin_zone_code`** dicek persentase kosong dan jumlah nilai uniknya.
+# - **`order_date`** dicek apakah ada pola musiman (tingkat retur per bulan).
 
 # In[16]:
 
@@ -354,6 +407,8 @@ display(findings)
 
 # ### 1.4 Distribusi target
 
+# Distribusi target menunjukkan apakah kelas seimbang. Ini menentukan metrik evaluasi yang tepat dan apakah perlu penanganan *imbalance*.
+
 # In[18]:
 
 
@@ -376,6 +431,13 @@ print(f"Rasio kelas mayoritas : minoritas = {counts[0]/counts[1]:.1f} : 1")
 
 # ### 1.5 Analisis korelasi fitur numerik
 
+# **Korelasi Pearson (r)** mengukur kekuatan hubungan linear antara dua variabel numerik, dengan nilai -1 sampai +1:
+# - mendekati **+1**: jika satu naik, yang lain ikut naik;
+# - mendekati **-1**: jika satu naik, yang lain turun;
+# - mendekati **0**: tidak ada hubungan linear.
+# 
+# Heatmap (a) memakai 7 kolom yang memang bertipe numerik di dataset. Heatmap (b) memakai semua kolom angka setelah kolom angka-teks dikonversi, sehingga gambarannya lebih lengkap. Warna merah berarti korelasi positif, biru berarti negatif. Baris/kolom `return_requested` menunjukkan hubungan setiap fitur dengan target.
+
 # In[19]:
 
 
@@ -392,6 +454,8 @@ plt.tight_layout(); plt.show()
 corr_target = num_conv.corr()[TARGET].drop(TARGET).sort_values(key=abs, ascending=False)
 display(corr_target.round(3).to_frame("korelasi_dengan_target"))
 
+
+# Korelasi hanya menangkap hubungan linear. Untuk melihat pola yang lebih jelas, grafik berikut menampilkan **tingkat retur (proporsi retur) per kelompok nilai** dari fitur-fitur yang korelasinya paling kuat. Garis putus-putus abu-abu adalah rata-rata tingkat retur seluruh data (25%). Batang di atas garis berarti kelompok tersebut lebih sering retur daripada rata-rata.
 
 # In[20]:
 
@@ -427,6 +491,28 @@ plt.tight_layout(); plt.show()
 # - kolom teks: isi NaN dengan `"missing"` lalu ubah ke angka dengan `OrdinalEncoder`.
 # 
 # Konversi minimal ini tetap dibungkus `Pipeline` sehingga statistiknya hanya dipelajari dari data latih.
+
+# ### Metrik evaluasi yang dipakai
+# 
+# Semua model dievaluasi dengan metrik yang sama. Dalam konteks ini, kelas **positif** adalah **retur (1)**.
+# 
+# | Istilah | Arti dalam kasus ini |
+# |---|---|
+# | **True Positive (TP)** | Pesanan retur yang berhasil diprediksi retur |
+# | **False Positive (FP)** | Pesanan tidak retur yang keliru diprediksi retur (alarm palsu) |
+# | **False Negative (FN)** | Pesanan retur yang lolos, diprediksi tidak retur |
+# | **True Negative (TN)** | Pesanan tidak retur yang diprediksi tidak retur |
+# 
+# | Metrik | Rumus | Pertanyaan yang dijawab |
+# |---|---|---|
+# | **Accuracy** | (TP + TN) / semua | Berapa persen tebakan yang benar secara keseluruhan? |
+# | **Precision** | TP / (TP + FP) | Dari semua pesanan yang diprediksi retur, berapa yang benar-benar retur? |
+# | **Recall** | TP / (TP + FN) | Dari semua pesanan yang benar-benar retur, berapa yang berhasil dikenali? |
+# | **F1-score** | 2 × P × R / (P + R) | Rata-rata harmonik precision dan recall; tinggi hanya jika keduanya tinggi |
+# 
+# **Confusion matrix** menampilkan keempat angka TP, FP, FN, TN dalam tabel 2×2: baris adalah kelas aktual, kolom adalah kelas prediksi. Diagonal (kiri atas dan kanan bawah) adalah prediksi yang benar.
+# 
+# Sel di bawah mendefinisikan fungsi bantu agar evaluasi ke-9 model konsisten: `evaluate()` menghitung metrik dan mencetak *classification report*, `plot_confusion()` menggambar confusion matrix, dan `make_models()` membuat ketiga model dengan parameter default.
 
 # In[21]:
 
@@ -472,6 +558,12 @@ def make_models():
     }
 
 
+# **Train-test split** memisahkan data menjadi data latih (80%) untuk melatih model dan data uji (20%) untuk menilai model pada data yang belum pernah dilihatnya.
+# - **`stratify=y`** menjaga proporsi kelas (75:25) sama di data latih dan data uji. Tanpa ini, data uji bisa kebetulan berisi terlalu banyak atau terlalu sedikit retur.
+# - **`random_state=42`** membuat pembagian selalu sama setiap kali notebook dijalankan.
+# 
+# Konversi minimal juga disiapkan di sini: imputasi median untuk kolom angka dan `OrdinalEncoder` (mengubah setiap kategori teks menjadi angka urut) untuk kolom teks. Keduanya dibungkus `ColumnTransformer` agar hanya dipelajari dari data latih.
+
 # In[22]:
 
 
@@ -494,6 +586,8 @@ minimal_conversion = ColumnTransformer([
 ])
 print(f"{len(num_cols_d)} kolom numerik, {len(cat_cols_d)} kolom teks di-encode ordinal")
 
+
+# Ketiga model dilatih dengan parameter default lalu dievaluasi pada data uji. Untuk setiap model, *classification report* menampilkan precision, recall, dan F1 per kelas.
 
 # In[23]:
 
@@ -546,6 +640,8 @@ print("F1 Random Forest direct TANPA return_reason  :", round(f1_score(y_test_d,
 
 # ### 3.1 Pembersihan berbasis aturan dan penghapusan duplikat
 
+# Sel berikut menjalankan pembersihan berbasis aturan pada seluruh data dan menampilkan contoh hasilnya. Langkah ini aman dilakukan sebelum split karena setiap baris diproses sendiri-sendiri tanpa melihat baris lain (tidak ada rata-rata, median, atau statistik lain yang dihitung).
+
 # In[26]:
 
 
@@ -560,6 +656,10 @@ print("\norder_value_band (ordinal 0-4):", df_clean["order_value_band"].value_co
 print("account_age_months (angka)    :", sorted(df_clean["account_age_months"].dropna().unique()))
 print("customer_rating (1-5)         :", df_clean["customer_rating"].value_counts().sort_index().to_dict())
 
+
+# Duplikat dihapus **setelah** penulisan dirapikan, supaya baris yang hanya berbeda huruf besar/kecil juga terdeteksi. Yang disimpan adalah data **mentah** dari baris unik, karena pembersihannya nanti dilakukan lagi oleh `DataCleaner` di dalam Pipeline. Dengan begitu Pipeline yang disimpan bisa langsung menerima data mentah dari aplikasi.
+# 
+# Duplikat dihapus sebelum split agar salinan pesanan yang sama tidak masuk ke data latih dan data uji sekaligus.
 
 # In[27]:
 
@@ -593,6 +693,8 @@ print(f"Fitur kategorikal ({len(CATEGORICAL_FEATURES)}):", CATEGORICAL_FEATURES)
 
 # ### 3.3 Menetapkan kembali X dan y, lalu split dengan proporsi dan random_state yang sama
 
+# Sesuai instruksi, X dan y ditetapkan ulang dari data yang sudah bebas duplikat, lalu dibagi dengan **proporsi (80:20) dan `random_state` (42) yang sama** seperti skenario Direct.
+
 # In[29]:
 
 
@@ -605,6 +707,21 @@ print("Proporsi retur train/test:", round(y_train.mean(), 3), "/", round(y_test.
 
 
 # ### 3.4 Pipeline preprocessing (anti data leakage)
+
+# Seluruh langkah yang mempelajari statistik data disusun dalam satu **Pipeline**. Saat `pipeline.fit(X_train, y_train)` dipanggil, setiap langkah mempelajari parameternya **hanya dari data latih**. Saat `pipeline.predict(X_test)` dipanggil, data uji hanya diubah memakai parameter tersebut. Inilah yang mencegah *data leakage*.
+# 
+# | Langkah | Kolom | Fungsi | Alasan |
+# |---|---|---|---|
+# | `DataCleaner` | semua | Pembersihan berbasis aturan | Input mentah apa pun diproses dengan cara yang sama |
+# | `SimpleImputer(median)` | numerik | Mengisi NaN dengan median data latih | Median tidak terpengaruh outlier, berbeda dengan mean |
+# | `IQRClipper` | berat, jarak loker, lama di gudang | Memotong outlier ke batas IQR | Ketiga kolom ini punya ekor panjang; nilai ekstrem dipotong, bukan dibuang, agar baris tetap terpakai |
+# | `StandardScaler` | numerik | Mengubah skala menjadi rata-rata 0 dan simpangan baku 1 | Logistic Regression dan KNN sensitif terhadap skala; tanpa scaling, fitur bernilai besar (misalnya belanja dalam USD) akan mendominasi |
+# | `SimpleImputer(most_frequent)` | kategorikal | Mengisi NaN dengan kategori terbanyak | Cara paling sederhana untuk kategori yang kosong |
+# | `OneHotEncoder` | kategorikal | Mengubah tiap kategori menjadi kolom 0/1 | Kategori ini tidak punya urutan, jadi OHE lebih tepat daripada Ordinal Encoding yang memberi kesan urutan |
+# | `SMOTE` | semua (setelah encoding) | Menambah sampel sintetis kelas retur | Menyeimbangkan kelas hanya di data latih |
+# | model | - | LR / RF / Voting | - |
+# 
+# `order_value_band` diubah menjadi angka ordinal 0-4 oleh `DataCleaner` karena rentang nilai pesanan memang punya urutan (10-49 < 50-99 < ... < 1000+).
 
 # In[30]:
 
@@ -637,6 +754,8 @@ def build_pipeline(model):
 print(build_pipeline(LogisticRegression()))
 
 
+# **Cara kerja SMOTE (Synthetic Minority Over-sampling Technique):** untuk setiap sampel kelas minoritas, SMOTE mencari beberapa tetangga terdekat dari kelas yang sama, lalu membuat sampel baru di antara keduanya (interpolasi). Hasilnya, kelas minoritas bertambah tanpa sekadar menggandakan baris yang sama. Grafik di bawah menunjukkan jumlah kelas sebelum dan sesudah SMOTE pada data latih.
+
 # In[31]:
 
 
@@ -658,6 +777,8 @@ print("Jumlah fitur setelah encoding:", Xt_demo.shape[1], "| Data uji TIDAK di-r
 # **Mengapa SMOTE?** Kelas retur hanya 25%. SMOTE membuat sampel sintetis kelas minoritas sehingga model tidak condong menebak "tidak retur". SMOTE dipasang di dalam `imblearn.Pipeline`, sehingga hanya diterapkan saat `fit` pada data latih (atau fold latih saat cross-validation). Data uji tetap berdistribusi asli (75:25) agar evaluasi mencerminkan kondisi nyata.
 
 # ### 3.5 Melatih 3 model (tanpa tuning) dan evaluasi
+
+# Ketiga model dilatih ulang dengan Pipeline preprocessing, masih dengan parameter default (tanpa tuning), lalu dievaluasi pada data uji yang sudah bebas duplikat.
 
 # In[32]:
 
@@ -684,6 +805,30 @@ print(pd.DataFrame(results).round(4))
 # - Validasi: **`StratifiedKFold(n_splits=5, shuffle=True)`**, proporsi kelas tiap fold sama dengan data latih.
 # - Metrik: **`scoring="f1"`**, sesuai kondisi kelas yang tidak seimbang.
 # - Yang di-tuning adalah seluruh Pipeline (preprocessing + SMOTE + model), sehingga preprocessing di-fit ulang di setiap fold dan tidak ada kebocoran dari fold validasi.
+
+# **Cara kerja tuning di notebook ini**
+# 1. **Stratified K-Fold (K = 5):** data latih dibagi menjadi 5 bagian dengan proporsi kelas yang sama. Model dilatih pada 4 bagian dan divalidasi pada 1 bagian, diulang 5 kali secara bergantian. Skor akhirnya rata-rata dari 5 putaran, sehingga lebih stabil daripada satu kali validasi.
+# 2. **RandomizedSearchCV:** mencoba sejumlah kombinasi hyperparameter yang diambil acak dari ruang pencarian (20 kombinasi untuk LR dan Voting, 15 untuk Random Forest karena lebih berat). GridSearchCV mencoba semua kombinasi, yang jumlahnya bisa ribuan; RandomizedSearch jauh lebih cepat dengan hasil yang biasanya mendekati.
+# 3. **`scoring="f1"`:** kombinasi terbaik dipilih berdasarkan F1 kelas retur, bukan accuracy.
+# 4. Data uji **tidak dipakai sama sekali** selama tuning.
+# 
+# **Hyperparameter yang dicari**
+# 
+# | Model | Hyperparameter | Arti |
+# |---|---|---|
+# | Logistic Regression | `C` | Kebalikan kekuatan regularisasi. C kecil = model lebih sederhana (mencegah overfit), C besar = model lebih mengikuti data latih |
+# | | `class_weight` | `balanced` memberi bobot lebih besar pada kelas minoritas |
+# | Random Forest | `n_estimators` | Jumlah pohon keputusan |
+# | | `max_depth` | Kedalaman maksimum tiap pohon |
+# | | `min_samples_split` | Jumlah sampel minimum agar sebuah node boleh dipecah |
+# | | `min_samples_leaf` | Jumlah sampel minimum di setiap daun; nilai besar membuat pohon lebih umum |
+# | | `max_features` | Banyaknya fitur yang dipertimbangkan setiap kali pohon membuat percabangan |
+# | Voting | `lr__C` | Regularisasi komponen Logistic Regression |
+# | | `knn__n_neighbors`, `knn__weights` | Jumlah tetangga KNN dan cara pembobotannya (sama rata atau berdasarkan jarak) |
+# | | `dt__max_depth`, `dt__min_samples_leaf` | Pembatasan pohon pada komponen Decision Tree |
+# | | `weights` | Bobot suara tiap model dalam voting (urutan LR, KNN, DT) |
+# 
+# Prefiks `model__` pada nama parameter menunjuk ke langkah bernama `model` di dalam Pipeline.
 
 # In[34]:
 
@@ -732,6 +877,8 @@ for name, (model, space, n_iter) in search_spaces.items():
     print("   best params:", best_params_all[name])
 
 
+# Konfigurasi terbaik dari tuning dilatih ulang pada **seluruh data latih** (bukan hanya 4/5 bagian seperti saat cross-validation), lalu dievaluasi pada data uji.
+
 # In[35]:
 
 
@@ -749,6 +896,8 @@ plot_confusion(preds_tuned, y_test, "Setelah Hyperparameter Tuning")
 
 # ### 5.1 Tabel perbandingan 9 model
 
+# Tabel berikut merangkum metrik ke-9 model. Kolom **CV F1** hanya terisi untuk model hasil tuning (rata-rata F1 dari 5 fold cross-validation). Warna hijau yang lebih pekat menandakan F1-score lebih tinggi.
+
 # In[36]:
 
 
@@ -757,6 +906,8 @@ cols = ["Skenario", "Model", "Accuracy", "Precision", "Recall", "F1-score", "CV 
 res = res[cols]
 print(res.round(4).to_string())
 
+
+# Grafik batang membandingkan keempat metrik untuk setiap model dan skenario: abu-abu = Direct, hijau = Preprocessing, biru gelap = Tuning.
 
 # In[37]:
 
@@ -771,6 +922,8 @@ for ax, metric in zip(axes, ["Accuracy", "Precision", "Recall", "F1-score"]):
 plt.suptitle("Perbandingan 9 model (3 kategori × 3 skenario)", y=1.03, fontsize=14)
 plt.tight_layout(); plt.show()
 
+
+# Tabel selisih (Δ) menunjukkan besarnya perubahan F1 dari satu skenario ke skenario berikutnya untuk tiap model.
 
 # In[38]:
 
@@ -805,6 +958,8 @@ print("Recall per skenario:"); display(pivot_r.round(4))
 
 # ### 5.3 Penetapan model terbaik
 
+# Model terbaik dipilih dari skenario Preprocessing dan Tuning saja, berdasarkan **F1-score tertinggi** pada data uji. Jika F1 sama, recall yang lebih tinggi diutamakan karena tujuan bisnisnya menangkap sebanyak mungkin calon retur.
+
 # In[39]:
 
 
@@ -829,6 +984,10 @@ print(f"F1 = {best_row['F1-score']:.4f} | Recall = {best_row['Recall']:.4f} | Pr
 
 # ### 5.4 Interpretasi model terbaik (feature importance)
 
+# **Permutation importance** mengukur pentingnya sebuah fitur dengan cara mengacak nilai fitur itu di data uji, lalu melihat seberapa besar F1 turun. Jika F1 turun banyak, model sangat bergantung pada fitur tersebut. Jika F1 hampir tidak berubah, fitur itu tidak banyak berperan.
+# 
+# Kelebihan metode ini: dihitung pada fitur **asli** sebelum encoding (misalnya `product_category` sebagai satu fitur, bukan 12 kolom hasil OHE), dan bisa dipakai untuk model apa pun. Pengacakan diulang 10 kali; garis hitam di batang menunjukkan simpangan bakunya.
+
 # In[40]:
 
 
@@ -846,6 +1005,8 @@ ax.set_title(f"Permutation importance - {BEST_NAME}\n(penurunan F1 jika fitur di
 plt.tight_layout(); plt.show()
 display(perm_imp.round(4))
 
+
+# Sebagai pembanding, grafik berikut menampilkan **importance bawaan model**. Untuk Random Forest, ini adalah *Gini importance*: seberapa besar sebuah fitur membantu memisahkan kelas di seluruh pohon. Nilainya dihitung per kolom hasil encoding, sehingga kategori tertentu (misalnya satu jenis pembayaran) tampil terpisah.
 
 # In[41]:
 
@@ -867,6 +1028,8 @@ fig, ax = plt.subplots(figsize=(9, 5.5))
 top[::-1].plot(kind="barh", ax=ax, color=["#e07a5f" if v > 0 else "#3d405b" for v in top[::-1]])
 ax.set_title(f"15 fitur teratas - {label}"); plt.tight_layout(); plt.show()
 
+
+# Importance hanya menunjukkan **seberapa penting** sebuah fitur, bukan **ke arah mana** pengaruhnya. Sel berikut menghitung tingkat retur per kelompok nilai untuk 5 fitur teratas, sehingga terlihat apakah nilai tinggi menaikkan atau menurunkan peluang retur.
 
 # In[42]:
 
@@ -906,6 +1069,10 @@ for col in perm_imp["fitur"].head(5):
 # - `model/metadata.json`: metrik, parameter, feature importance, dan pilihan nilai input untuk form aplikasi
 # - `requirements.txt`: versi library yang sama dengan lingkungan training (wajib sama agar model bisa dimuat di Streamlit Cloud)
 
+# Model disimpan dengan **`joblib`** (format `.joblib`), cara yang direkomendasikan scikit-learn untuk menyimpan objek yang berisi array besar. `compress=3` memperkecil ukuran file.
+# 
+# `metadata.json` menyimpan informasi pendukung yang dibaca aplikasi: nama dan metrik model, confusion matrix, hasil perbandingan 9 model, feature importance, serta nilai minimum/maksimum/median setiap fitur dan daftar kategori untuk mengisi pilihan di form input.
+
 # In[43]:
 
 
@@ -939,6 +1106,8 @@ with open("model/metadata.json", "w") as f:
     json.dump(metadata, f, indent=2, default=str)
 
 
+# `requirements.txt` adalah daftar library yang dipasang Streamlit Cloud. Versi scikit-learn dan imbalanced-learn **harus sama** dengan yang dipakai saat training, karena model `.joblib` yang dibuat dengan satu versi belum tentu bisa dibaca versi lain.
+
 # In[44]:
 
 
@@ -958,6 +1127,8 @@ with open("requirements.txt", "w") as f:
 print(open("requirements.txt").read())
 print("Ukuran model:", round(os.path.getsize("model/model_retur.joblib") / 1e6, 2), "MB")
 
+
+# Sebelum deployment, model diuji dengan cara yang sama seperti aplikasi memakainya: dimuat ulang dari file, lalu dipakai memprediksi 5 pesanan data uji dan satu input yang sengaja ditulis berantakan. Kolom `peluang_retur` adalah probabilitas retur dari model; pesanan diprediksi retur jika peluangnya ≥ 0,5.
 
 # In[45]:
 
@@ -984,9 +1155,30 @@ print("Peluang retur untuk input berantakan:", round(loaded.predict_proba(messy)
 
 # # 7. Kesimpulan
 
-# 1. **Kualitas data** menjadi tantangan utama: 23% duplikat, placeholder (`?`, `-`, `tidak diisi`), penulisan kategori yang tidak konsisten, nilai di luar rentang, format rusak (`Oct-49`), dan satu kolom leakage (`return_reason`).
-# 2. **Direct Modeling** menghasilkan skor yang terlalu optimis (F1 hingga 0,92) karena leakage dan duplikat, sehingga tidak bisa dipercaya.
-# 3. **Preprocessing dengan Pipeline** menghasilkan evaluasi yang jujur (F1 0,66–0,70) dan mencegah kebocoran data; SMOTE diterapkan hanya pada data latih.
-# 4. **Hyperparameter tuning** dengan `RandomizedSearchCV` + `StratifiedKFold` menaikkan F1 Voting (+0,043) dan Random Forest (+0,023).
-# 5. **Model terbaik** adalah **Random Forest hasil tuning** (F1 0,712, precision 0,709, recall 0,715, accuracy 0,855), disimpan bersama seluruh Pipeline untuk aplikasi Streamlit.
-# 6. **Faktor utama retur**: jumlah kontak ke layanan dukungan, kenaikan nilai pesanan, skor survei kepuasan, dan rating pelanggan.
+# Kesimpulan disusun mengikuti tujuan proyek.
+# 
+# **1. EDA dan kualitas data**
+# Dataset berisi 25.000 pesanan dengan target tidak seimbang (75% tidak retur, 25% retur). Masalah kualitas data yang ditemukan:
+# - 5.842 baris (23%) duplikat, identik kecuali `order_id`.
+# - Missing value berupa NaN dan placeholder (`?`, `-`, `tidak diisi`).
+# - Penulisan kategori tidak konsisten, misalnya `order_priority` punya 23 variasi untuk 4 kategori.
+# - Nilai di luar rentang: `customer_rating` 150/200/999 dan `warehouse_processing_hours` negatif atau di atas 1.000 jam.
+# - Format rusak: `Oct-49` (seharusnya 10-49) dan `account_age_months` campuran angka dan teks.
+# - `return_reason` adalah data leakage karena baru terisi setelah retur diajukan.
+# 
+# **2. Tiga kategori model**
+# Logistic Regression (konvensional), Random Forest (ensemble bagging), dan VotingClassifier LR + KNN + Decision Tree (ensemble voting) dilatih pada tiga skenario, sehingga diperoleh 9 model.
+# 
+# **3. Pengaruh tiap skenario**
+# - **Direct:** F1 0,77-0,92. Skor ini tidak valid karena model memakai `return_reason` dan data uji berisi duplikat dari data latih. Tanpa `return_reason` saja, F1 Random Forest langsung turun ke 0,80.
+# - **Preprocessing:** F1 0,66-0,69. Skor lebih rendah, tetapi inilah perkiraan yang jujur untuk pesanan baru karena leakage dan duplikat sudah dihapus dan semua preprocessing dipelajari hanya dari data latih melalui Pipeline. SMOTE menaikkan recall Logistic Regression ke 0,80.
+# - **Tuning:** F1 Voting naik 0,043 dan Random Forest naik 0,023. Logistic Regression praktis tidak berubah karena model linear sudah mendekati batas kemampuannya.
+# 
+# **4. Model terbaik**
+# **Random Forest hasil tuning** dengan F1 0,712, precision 0,709, recall 0,715, dan accuracy 0,855. Model ini dipilih karena F1-nya tertinggi dan precision-recall-nya paling seimbang: dari 958 retur di data uji, 685 berhasil dikenali, dengan 281 alarm palsu.
+# 
+# **5. Faktor yang memengaruhi retur**
+# Empat fitur paling berpengaruh: jumlah kontak ke layanan dukungan, kenaikan nilai pesanan, skor survei kepuasan, dan rating pelanggan. Semakin sering pelanggan menghubungi layanan dukungan dan semakin rendah kepuasannya, semakin besar peluang retur. Faktor logistik (berat, jarak loker, lama proses gudang, metode kirim) hampir tidak berpengaruh.
+# 
+# **6. Deployment**
+# Model terbaik disimpan bersama seluruh Pipeline preprocessing (`model/model_retur.joblib`) sehingga aplikasi Streamlit dapat langsung menerima data mentah dan menghasilkan prediksi.
