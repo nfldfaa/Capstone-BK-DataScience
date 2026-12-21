@@ -239,6 +239,14 @@ COMPONENT_CSS = """
 .krow .r .mono { margin-top:0; text-transform:none; letter-spacing:0; font-size:12px; line-height:1.5; }
 
 /* --- footer --- */
+.sfoot { display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;
+         border-top:1px solid var(--line); padding-top:22px; }
+.sfoot .l { display:flex; align-items:center; gap:14px; }
+.sfoot .lg { width:22px; height:22px; background:var(--blue); border-bottom-left-radius:8px; flex:none; }
+.sfoot .r { display:flex; gap:22px; flex-wrap:nowrap; flex:none; }
+.sfoot .r a, .sfoot .l .mono { white-space:nowrap; }
+.sfoot a { text-decoration:none !important; }
+.sfoot a:hover { color:var(--blue) !important; }
 .foot4 { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:24px; border-top:1px solid var(--line); padding-top:22px; }
 .foot4 .mono.ink { line-height:2.1; }
 .foot4 a { color:var(--ink) !important; text-decoration:none !important; }
@@ -297,6 +305,9 @@ MOBILE_RULES = """
   .krow { grid-template-columns:minmax(0,1fr); gap:8px; padding:16px 18px; }
   .krow .r { grid-column:auto; }
   .foot4 { grid-template-columns:minmax(0,1fr); gap:18px; }
+  .sfoot { flex-direction:column; align-items:flex-start; }
+  .sfoot .l .mono { white-space:normal; }
+  .sfoot .r { gap:10px 18px; flex:initial; flex-wrap:wrap; }
   .mob { display:block; }
 """
 COMPONENT_CSS += ("@media (max-width: 1180px) {" + TABLET_RULES + "}\n"
@@ -593,17 +604,9 @@ def kamus_section(num, title, sub, rows):
 
 
 # ------------------------------------------------------------------ footer
-def footer(identitas, links, status_lines):
-    ids = "".join(f'<div>{esc(k)} · {esc(v)}</div>' for k, v in identitas.items() if k != "Nama")
-    lk = "".join(f'<div><a href="{u}" target="_blank" rel="noopener">{esc(t)} ↗</a></div>' for _, t, u in links)
-    stt = "".join(f'<div><span class="dot {"" if i == 0 else "blue"}"></span>{esc(s)}</div>' for i, s in enumerate(status_lines))
-    return f"""<div class="ui"><div class="foot4">
-      <div><div class="mono">[ Mahasiswa ]</div><div class="dsp">{esc(identitas['Nama'])}</div>
-        <div class="mono ink">{ids}</div></div>
-      <div><div class="mono">[ Proyek ]</div><div class="dsp">Prediksi retur</div>
-        <div class="mono ink"><div>Capstone BK Data Science</div><div>Dataset 25.000 pesanan</div><div>Target: return_requested</div></div></div>
-      <div><div class="mono">[ Tautan ]</div><div class="mono ink mt12">{lk}</div></div>
-      <div><div class="mono">[ Status ]</div><div class="mono ink mt12">{stt}</div></div></div>
-      <div class="wordmark" aria-hidden="true">RETUR</div>
-      <div class="legal"><span class="mono">© 2026 {esc(identitas['Nama'])} · {esc(identitas.get('Kode BK', ''))}</span>
-      <span class="mono">{esc(identitas.get('Prodi', ''))} · Fakultas {esc(identitas.get('Fakultas', ''))}</span></div></div>"""
+def footer(identitas, links):
+    ids = " · ".join(esc(v) for k, v in identitas.items() if k != "Nama")
+    lk = "".join(f'<a class="mono ink" href="{u}" target="_blank" rel="noopener">{esc(t)} ↗</a>' for _, t, u in links)
+    return f"""<div class="ui sfoot"><div class="l"><span class="lg" aria-hidden="true"></span><div>
+      <div class="dsp h4">{esc(identitas['Nama'])}</div><div class="mono mt8">{ids}</div></div></div>
+      <nav class="r" aria-label="Tautan proyek">{lk}</nav></div>"""

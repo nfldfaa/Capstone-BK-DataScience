@@ -144,10 +144,10 @@ div.st-key-topbar [role="radiogroup"] label:hover { background:linear-gradient(1
 div.st-key-topbar [role="radiogroup"] label:hover p { color:var(--ink); }
 div.st-key-topbar [role="radiogroup"] label:has(input:checked),
 div.st-key-topbar [role="radiogroup"] label[data-selected="true"] {
-  background:linear-gradient(180deg, rgba(43,78,255,0) 0%, rgba(43,78,255,.10) 50%, rgba(43,78,255,.24) 100%);
-  border-bottom-color:var(--blue); }
+  background:linear-gradient(180deg, rgba(43,78,255,0) 0%, rgba(43,78,255,.03) 45%, rgba(43,78,255,.09) 100%);
+  border-bottom-color:#8FA2FF; }
 div.st-key-topbar [role="radiogroup"] label:has(input:checked) p,
-div.st-key-topbar [role="radiogroup"] label[data-selected="true"] p { color:var(--blue); font-weight:500; }
+div.st-key-topbar [role="radiogroup"] label[data-selected="true"] p { color:var(--ink); }
 div.st-key-topbar [role="radiogroup"] label:has(input:focus-visible),
 div.st-key-topbar [role="radiogroup"] label[data-focus-visible="true"] { outline:2px solid var(--blue); outline-offset:-2px; }
 div.st-key-tright [data-testid="stPopover"] button { background:var(--ink); color:#fff; border:none; border-radius:0;
@@ -301,8 +301,7 @@ def gap(px):
 
 def footer():
     gap(96)
-    html(ui.footer(IDENTITAS, LINKS, ["Model aktif · Random Forest", f"Ambang keputusan {THRESHOLD:.0%}",
-                                      f"Dilatih {meta.get('trained_at', '')[:10]}"]))
+    html(ui.footer(IDENTITAS, LINKS))
 
 
 # ================================================================ halaman: dashboard
