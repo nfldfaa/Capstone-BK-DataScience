@@ -28,7 +28,7 @@ IDENTITAS = {
     "Fakultas": "Teknologi Cerdas",
     "Kode BK": "BK-DS-07",
 }
-LINKS = [("code", "Notebook Colab", COLAB_URL), ("folder_open", "GitHub", REPO_URL), ("database", "Dataset Kaggle", KAGGLE_URL)]
+LINKS = [("code", "Notebook Colab", COLAB_URL), ("folder_open", "Repositori GitHub", REPO_URL), ("database", "Dataset Kaggle", KAGGLE_URL)]
 
 st.set_page_config(page_title="Prediksi Retur Pesanan", page_icon=":material/assignment_return:", layout="wide",
                    initial_sidebar_state="collapsed")
@@ -119,75 +119,75 @@ def html(h):
     st.markdown(re.sub(r"\n\s*", " ", h.strip()), unsafe_allow_html=True)
 
 
-INK, SOFT, LINE, CANVAS, TEXT2 = ui.INK, ui.SOFT, ui.LINE, ui.CANVAS, ui.TEXT2
-ROW = '[data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-side)'
-APP_CSS = f"""
-/* kerangka: layar penuh */
-.stApp, [data-testid="stAppViewContainer"] {{ background:{CANVAS}; }}
-header[data-testid="stHeader"] {{ display:none; }}
-[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] {{ display:none; }}
-.block-container, [data-testid="stMainBlockContainer"] {{ max-width:100% !important; padding:16px 28px 40px 28px !important; }}
-.stApp a:focus-visible, .stApp button:focus-visible {{ outline:2px solid {INK}; outline-offset:2px; }}
+STICK = '[data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-stick)'
+APP_CSS = """
+/* kerangka: layar penuh, latar putih */
+.stApp, [data-testid="stAppViewContainer"] { background:#FFFFFF; }
+header[data-testid="stHeader"] { display:none; }
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] { display:none; }
+.block-container, [data-testid="stMainBlockContainer"] { max-width:100% !important; padding:0 24px 32px 24px !important; }
+.stApp a:focus-visible, .stApp button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 
 /* bar atas */
-div.st-key-topbar {{ background:#fff; border-radius:999px; padding:8px 10px 8px 8px; }}
-div.st-key-topbar [role="radiogroup"] {{ gap:4px; flex-wrap:nowrap; justify-content:center; }}
-div.st-key-topbar [role="radiogroup"] label {{ margin:0; padding:0 18px; height:44px; border-radius:999px; cursor:pointer;
-  display:flex; align-items:center; transition:background .15s; }}
-div.st-key-topbar [role="radiogroup"] label > div:first-child {{ display:none; }}
-div.st-key-topbar [role="radiogroup"] label p {{ font-size:14px; color:{INK}; white-space:nowrap; }}
-div.st-key-topbar [role="radiogroup"] label:hover {{ background:{SOFT}; }}
-div.st-key-topbar [role="radiogroup"] label:has(input:checked) {{ background:{INK}; }}
-div.st-key-topbar [role="radiogroup"] label:has(input:checked) p {{ color:#fff; }}
-div.st-key-topbar [role="radiogroup"] label:has(input:focus-visible) {{ outline:2px solid {INK}; outline-offset:2px; }}
-div.st-key-topbar [data-testid="stPopover"] button {{ border-radius:999px; background:{SOFT}; border:none; min-height:44px; padding:0 16px; }}
-div.st-key-topbar [data-testid="stPopover"] button:hover {{ background:{LINE}; color:{INK}; }}
-.idrow {{ display:flex; justify-content:space-between; gap:18px; padding:10px 0; border-bottom:1px solid {SOFT}; font-size:14px; }}
-.idrow:last-child {{ border-bottom:none; }}
-.idrow .k {{ color:{TEXT2}; }}
-.idrow .v {{ font-weight:500; text-align:right; }}
+div.st-key-topbar { margin:0 -24px; padding:12px 24px; border-bottom:1px solid var(--line); background:#fff;
+  position:sticky; top:0; z-index:50; }
+div.st-key-topbar [role="radiogroup"] { gap:2px; flex-wrap:nowrap; }
+div.st-key-topbar [role="radiogroup"] label { margin:0; padding:10px 12px; cursor:pointer; border-bottom:2px solid transparent; }
+div.st-key-topbar [role="radiogroup"] label > div:first-child { display:none; }
+div.st-key-topbar [role="radiogroup"] label p { font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--t2); white-space:nowrap; }
+div.st-key-topbar [role="radiogroup"] label:hover p { color:var(--ink); }
+div.st-key-topbar [role="radiogroup"] label:has(input:checked) { border-bottom-color:var(--blue); }
+div.st-key-topbar [role="radiogroup"] label:has(input:checked) p { color:var(--ink); }
+div.st-key-topbar [role="radiogroup"] label:has(input:focus-visible) { outline:2px solid var(--blue); }
+div.st-key-tright [data-testid="stPopover"] button { background:var(--ink); color:#fff; border:none; border-radius:0;
+  min-height:40px; padding:0 16px; }
+div.st-key-tright [data-testid="stPopover"] button p { font-family:'JetBrains Mono', monospace; font-size:12px;
+  letter-spacing:.06em; text-transform:uppercase; color:#fff; }
+div.st-key-tright [data-testid="stPopover"] button:hover { background:#333; color:#fff; }
+.idrow { display:flex; justify-content:space-between; gap:18px; padding:10px 0; border-bottom:1px solid var(--line); }
+.idrow:last-child { border-bottom:none; }
+.idrow .v { font-weight:500; text-align:right; font-size:14px; }
 
-/* kartu (tile) yang berisi widget Streamlit */
-div[class*="st-key-tile"] {{ background:#fff; border-radius:28px; padding:22px 24px; gap:14px; }}
-div[class*="st-key-tile"] [data-testid="stForm"] {{ border:none; padding:0; }}
-div[class*="st-key-tile"] label p {{ font-size:13px; color:{TEXT2}; }}
-div[class*="st-key-tile"] [data-baseweb="select"] > div,
-div[class*="st-key-tile"] [data-baseweb="input"] > div,
-div[class*="st-key-tile"] [data-testid="stNumberInputContainer"] {{ background:{SOFT}; border-color:transparent; border-radius:14px; }}
-div[class*="st-key-tile"] [data-testid="stFileUploaderDropzone"] {{ background:{SOFT}; border-radius:20px; }}
-div.st-key-side {{ gap:16px; }}
-.grp-gap {{ height:6px; }}
+/* widget */
+.stApp label p, .stApp [data-testid="stWidgetLabel"] p { font-family:'JetBrains Mono', monospace; font-size:11px;
+  letter-spacing:.06em; text-transform:uppercase; color:var(--t2); }
+.stApp [data-baseweb="select"] > div, .stApp [data-baseweb="input"] > div, .stApp [data-testid="stNumberInputContainer"] {
+  background:var(--panel); border-color:transparent; border-radius:0; min-height:46px; }
+.stApp [data-testid="stFileUploaderDropzone"] { background:var(--panel); border-radius:0; border:1px dashed #BDBDBD; }
+.stButton button, .stDownloadButton button, .stFormSubmitButton button { border-radius:0; min-height:44px; }
+button[data-testid^="stBaseButton-secondary"] { background:#fff; border:1px solid var(--ink); color:var(--ink); }
+button[data-testid^="stBaseButton-secondary"] p { font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.06em;
+  text-transform:uppercase; }
+button[data-testid^="stBaseButton-secondary"]:hover { background:var(--ink); color:#fff; border-color:var(--ink); }
+button[data-testid^="stBaseButton-primary"] { background:var(--blue); border:none; color:#fff; min-height:56px;
+  clip-path:polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); justify-content:flex-start; padding:0 22px; }
+button[data-testid^="stBaseButton-primary"] p { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:800;
+  font-size:17px; text-transform:uppercase; }
+button[data-testid^="stBaseButton-primary"]:hover { background:#1E3BE0; color:#fff; }
+.stApp [data-testid="stForm"] { border:none; padding:0; }
+div.st-key-form { gap:14px; }
+div.st-key-stick { gap:20px; }
 
-/* tombol */
-.stButton button, .stDownloadButton button, .stFormSubmitButton button {{ border-radius:999px; min-height:44px; }}
-button[data-testid^="stBaseButton-primary"] {{ background:{INK}; border-color:{INK}; color:#fff; min-height:52px; font-weight:500; }}
-button[data-testid^="stBaseButton-primary"]:hover {{ background:#2A2C31; border-color:#2A2C31; color:#fff; }}
-div[class*="st-key-preset"] button {{ background:{SOFT}; border:1px solid transparent; color:{INK}; font-size:13px; }}
-div[class*="st-key-preset"] button:hover {{ border-color:{INK}; color:{INK}; }}
-div[class*="st-key-tile"] .stDownloadButton button[data-testid="stBaseButton-secondary"] {{ background:{SOFT}; border:none; }}
-
-/* baris dua kolom: kolom kanan menempel saat form di-scroll (desktop) */
-@media (min-width:1181px) {{
-  {ROW} > [data-testid="stColumn"]:last-child {{ position:sticky; top:16px; align-self:flex-start; }}
-}}
-/* tablet: kolom utama ditumpuk */
-@media (max-width:1180px) {{
-  {ROW} {{ flex-wrap:wrap; }}
-  {ROW} > [data-testid="stColumn"] {{ flex:1 1 100% !important; width:100% !important; min-width:100% !important; }}
-  div.st-key-topbar [data-testid="stPopover"] button p {{ display:none; }}
-  div.st-key-topbar [data-testid="stPopover"] button {{ padding:0 12px; }}
-}}
-/* ponsel */
-@media (max-width:680px) {{
-  .block-container, [data-testid="stMainBlockContainer"] {{ padding:10px 12px 28px 12px !important; }}
-  div[class*="st-key-tile"] {{ padding:18px; border-radius:22px; }}
-  div.st-key-topbar {{ border-radius:22px; padding:10px; row-gap:10px; }}
-  div.st-key-topbar > div:has([data-testid="stPopover"]) {{ order:2; }}
-  div.st-key-topbar > div:has([role="radiogroup"]) {{ order:3; flex:1 1 100%; width:100%; }}
-  div.st-key-topbar [role="radiogroup"] {{ flex-wrap:wrap; justify-content:flex-start; gap:6px; }}
-  div.st-key-topbar [role="radiogroup"] label {{ padding:0 14px; height:40px; background:{SOFT}; }}
-}}
-"""
+/* baris dua kolom: kolom kiri menempel saat form di-scroll (desktop) */
+@media (min-width:1181px) {
+  STICK > [data-testid="stColumn"]:has(.st-key-stick) { position:sticky; top:84px; align-self:flex-start; }
+}
+@media (max-width:1180px) {
+  STICK { flex-wrap:wrap; row-gap:40px; }
+  STICK > [data-testid="stColumn"] { flex:1 1 100% !important; width:100% !important; min-width:100% !important; }
+  div.st-key-tright [data-testid="stPopover"] button p { display:none; }
+  div.st-key-tright .stat { display:none; }
+}
+@media (max-width:680px) {
+  .block-container, [data-testid="stMainBlockContainer"] { padding:0 14px 24px 14px !important; }
+  div.st-key-topbar { margin:0 -14px; padding:10px 14px; row-gap:6px; position:static; }
+  div.st-key-topbar > div:has(.st-key-tright), div.st-key-topbar > .st-key-tright { order:2; }
+  div.st-key-topbar > div:has([role="radiogroup"]) { order:3; flex:1 1 100%; width:100%; }
+  div.st-key-topbar [role="radiogroup"] { flex-wrap:wrap; }
+  div.st-key-topbar [role="radiogroup"] label { padding:8px 8px; }
+}
+""".replace("STICK", STICK)
 html(f"<style>{ui.FONT_IMPORT}{ui.COMPONENT_CSS}{APP_CSS}</style>")
 
 def default_values():
@@ -270,104 +270,100 @@ def fmt_val(v):
 
 
 # ================================================================ bar atas
-PAGES = {
-    "dashboard": ":material/space_dashboard: Dashboard",
-    "prediksi": ":material/online_prediction: Prediksi",
-    "massal": ":material/upload_file: Prediksi Massal",
-    "kamus": ":material/menu_book: Kamus Fitur",
-}
+PAGES = {"dashboard": "Dashboard", "prediksi": "Prediksi", "massal": "Prediksi massal", "kamus": "Kamus fitur"}
 
 with st.container(key="topbar", horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
-    st.markdown(re.sub(r"\n\s*", " ", ui.brand("Prediksi Retur", "Capstone BK Data Science")), unsafe_allow_html=True,
-                width="content")
+    st.markdown(re.sub(r"\n\s*", " ", ui.brand("Prediksi Retur")), unsafe_allow_html=True, width="content")
     page = st.radio("Navigasi halaman", list(PAGES), format_func=PAGES.get, horizontal=True,
                     label_visibility="collapsed", key="page")
-    with st.popover(IDENTITAS["Nama"], icon=":material/account_circle:", key="idpop"):
-        html('<p style="font-weight:500;margin:0 0 4px 0">Identitas Mahasiswa</p>' + "".join(
-            f'<div class="idrow"><span class="k">{ui.esc(k)}</span><span class="v">{ui.esc(v)}</span></div>'
-            for k, v in IDENTITAS.items()))
+    with st.container(key="tright", horizontal=True, vertical_alignment="center", width="content", gap="medium"):
+        st.markdown('<div class="ui stat"><span class="mono"><span class="dot"></span>Model aktif · F1 '
+                    f'{meta["metrics"]["F1-score"]:.3f}</span></div>', unsafe_allow_html=True, width="content")
+        with st.popover(IDENTITAS["Nama"], icon=":material/badge:", key="idpop"):
+            html('<div class="ui"><div class="mono">[ Identitas mahasiswa ]</div>' + "".join(
+                f'<div class="idrow"><span class="mono">{ui.esc(k)}</span><span class="v">{ui.esc(v)}</span></div>'
+                for k, v in IDENTITAS.items()) + "</div>")
 
-st.write("")
 
-
-def header(title, sub, links=None):
-    html(ui.page_header("Capstone BK-DS-07", title, sub, links or []))
-    st.write("")
+def gap(px):
+    html(f'<div style="height:{px}px"></div>')
 
 
 def footer():
-    st.write("")
-    html(ui.footer(IDENTITAS, LINKS))
+    gap(96)
+    html(ui.footer(IDENTITAS, LINKS, ["Model aktif · Random Forest", f"Ambang keputusan {THRESHOLD:.0%}",
+                                      f"Dilatih {meta.get('trained_at', '')[:10]}"]))
 
 
 # ================================================================ halaman: dashboard
 def page_dashboard():
-    header("Dashboard Model", "Ringkasan performa model prediksi retur pesanan, perbandingan 9 model, "
-                              "dan faktor yang paling memengaruhi retur.", LINKS)
-    html(ui.dashboard(meta, comp, imp, LABELS))
+    html(f'<div style="margin:0 -24px" class="bleed">{ui.dashboard(meta, comp, imp, LABELS, LINKS)}</div>')
 
 
 # ================================================================ halaman: prediksi
 def page_prediksi():
-    header("Prediksi Retur", "Isi data pesanan, lalu lihat seberapa besar peluang pesanan tersebut diajukan retur.")
-    left, right = st.columns([1.75, 1], gap="medium")
-
+    gap(40)
+    left, right = st.columns([1, 1.25], gap="large")
+    res = st.session_state.get("result")
     with left:
-        with st.container(key="tile_form"):
-            html(ui.section_title("edit_note", "Data Pesanan",
-                                  "Pakai contoh untuk mengisi cepat, atau ubah nilainya sendiri.",
-                                  right='<span class="pill p-soft">20 fitur</span>'))
-            p1, p2, p3 = st.columns(3, gap="small")
-            for c, name, k in zip((p1, p2, p3), PRESETS, ("preset_a", "preset_b", "preset_c")):
-                c.button(name, key=k, on_click=apply_preset, args=(name,), width="stretch")
+        with st.container(key="stick"):
+            html(ui.side_intro("Punya pesanan yang meragukan?", "Cek *satu pesanan*, lihat peluang returnya.",
+                               "Pilih contoh atau isi 20 fitur pesanan, lalu tekan prediksi. Model menghitung "
+                               "peluang retur beserta faktor penyebabnya."))
+            html(ui.mono("Isi cepat dengan contoh"))
+            with st.container(horizontal=True, gap="small", key="presets"):
+                for name, k in zip(PRESETS, ("preset_a", "preset_b", "preset_c")):
+                    st.button(name, key=k, on_click=apply_preset, args=(name,), width="stretch")
+            html(ui.result_panel(res["proba"] if res else None, THRESHOLD, BASE_RATE,
+                                 res["exp"] if res else None, fmt_val))
+
+    with right:
+        with st.container(key="form"):
             with st.form("form_prediksi", border=False):
                 for gi, (ic, title, hint, feats) in enumerate(GROUPS):
-                    right_html = f'<span class="pill p-lime">{ui.icon("star")}{hint}</span>' if hint else ""
                     if gi:
-                        html('<div class="grp-gap"></div>')
-                    html(ui.section_title(ic, title, right=right_html))
+                        gap(18)
+                    html(ui.group_head(f"{gi + 1:02d}", title, "Paling berpengaruh" if hint else None))
                     cols = st.columns(2, gap="medium")
                     for i, f in enumerate(feats):
                         with cols[i % 2]:
                             widget(f)
-                st.write("")
-                submitted = st.form_submit_button("Prediksi peluang retur", type="primary", width="stretch",
-                                                  icon=":material/arrow_outward:")
+                gap(10)
+                submitted = st.form_submit_button("› Prediksi peluang retur", type="primary", width="stretch")
+            html(ui.mono(f"Model {meta['model_name']} · ambang keputusan {THRESHOLD:.0%}"))
         if submitted:
             row = pd.DataFrame([{f: st.session_state[f"in_{f}"] for f in FEATURES}])
             proba = float(model.predict_proba(row)[0, 1])
             st.session_state["result"] = {"proba": proba, "exp": explain(row, proba)}
-
-    with right:
-        res = st.session_state.get("result")
-        with st.container(key="side"):
-            with st.container(key="tile_result"):
-                html(ui.result_card(res["proba"] if res else None, THRESHOLD, BASE_RATE))
-            with st.container(key="tile_factors"):
-                html(ui.factors_card(res["exp"] if res else None, fmt_val))
+            st.rerun()
+        if res:
+            html(ui.mobile_result(res["proba"], THRESHOLD))
 
 
 # ================================================================ halaman: massal
 def page_massal():
-    header("Prediksi Massal", "Unggah file CSV berisi banyak pesanan, lalu unduh hasil prediksinya.")
-    left, right = st.columns([1.75, 1], gap="medium")
-    with right:
-        with st.container(key="side"):
-            with st.container(key="tile_howto"):
-                html(ui.section_title("checklist", "Cara Pakai"))
-                html(ui.steps_html([
-                    ("Unduh template", "Berisi 20 kolom fitur yang dipakai model."),
-                    ("Isi data pesanan", "Satu baris untuk satu pesanan. Kolom lain seperti order_id boleh ada."),
-                    ("Unggah dan unduh hasil", "Nilai berantakan seperti ?, HIGH, atau Oct-49 otomatis dirapikan."),
-                ]))
-                template = pd.DataFrame([PRESETS["Contoh berisiko tinggi"], PRESETS["Contoh berisiko rendah"]])[FEATURES]
-                st.download_button("Unduh template CSV", template.to_csv(index=False).encode(), "template_pesanan.csv",
-                                   "text/csv", width="stretch", icon=":material/download:")
+    gap(40)
+    left, right = st.columns([1, 1.25], gap="large")
     with left:
-        with st.container(key="tile_upload"):
-            html(ui.section_title("upload_file", "Unggah File CSV", "Prediksi banyak pesanan sekaligus"))
-            up = st.file_uploader("Pilih file CSV", type="csv", label_visibility="collapsed")
+        with st.container(key="stick"):
+            html(ui.side_intro("Banyak pesanan sekaligus?", "Unggah *CSV*. Unduh *hasilnya*.",
+                               "Cocok untuk memeriksa ratusan pesanan sekaligus. Nilai berantakan seperti ?, HIGH, "
+                               "atau Oct-49 dirapikan otomatis."))
+            html(ui.steps([
+                ("Unduh template", "Berisi 20 kolom fitur yang dipakai model."),
+                ("Isi data pesanan", "Satu baris untuk satu pesanan. Kolom lain seperti order_id boleh ada."),
+                ("Unggah, lalu unduh hasil", "Setiap baris mendapat peluang retur dan label prediksi."),
+            ]))
+            template = pd.DataFrame([PRESETS["Contoh berisiko tinggi"], PRESETS["Contoh berisiko rendah"]])[FEATURES]
+            st.download_button("Unduh template CSV", template.to_csv(index=False).encode(), "template_pesanan.csv",
+                               "text/csv", width="stretch", icon=":material/download:")
+    with right:
+        with st.container(key="form"):
+            html(ui.group_head("01", "Unggah file"))
+            up = st.file_uploader("File CSV pesanan", type="csv")
             if up is None:
+                html('<div class="ui"><p class="body">Belum ada file. Hasil prediksi akan tampil di sini dalam bentuk '
+                     'tabel yang bisa diurutkan dan diunduh.</p></div>')
                 return
             try:
                 data = pd.read_csv(up)
@@ -382,26 +378,26 @@ def page_massal():
             result.insert(0, "peluang_retur", probs.round(4))
             result.insert(1, "prediksi", np.where(probs >= THRESHOLD, "Retur", "Tidak retur"))
             n_ret = int((probs >= THRESHOLD).sum())
-            html(f"""<div class="ui" style="display:flex;gap:8px;flex-wrap:wrap">
-              <span class="pill p-soft">{ui.icon("receipt_long")}{len(result):,} pesanan</span>
-              <span class="pill p-coral">{ui.icon("assignment_return")}{n_ret:,} diprediksi retur</span>
-              <span class="pill p-lime">{ui.icon("percent")}rata-rata peluang {probs.mean():.1%}</span></div>""")
-            st.dataframe(result.sort_values("peluang_retur", ascending=False), width="stretch", height=380,
+            gap(8)
+            html(ui.group_head("02", "Hasil prediksi"))
+            html(ui.tags([(f"{len(result):,} pesanan", "ink"), (f"{n_ret:,} diprediksi retur", "red"),
+                          (f"Rata-rata peluang {probs.mean():.1%}", "line")]))
+            st.dataframe(result.sort_values("peluang_retur", ascending=False), width="stretch", height=420,
                          hide_index=True,
                          column_config={"peluang_retur": st.column_config.ProgressColumn(
                              "Peluang retur", min_value=0.0, max_value=1.0, format="percent")})
-            st.download_button("Unduh hasil prediksi", result.to_csv(index=False).encode(),
-                               "hasil_prediksi_retur.csv", "text/csv", type="primary", icon=":material/download:")
+            st.download_button("› Unduh hasil prediksi", result.to_csv(index=False).encode(),
+                               "hasil_prediksi_retur.csv", "text/csv", type="primary", width="stretch")
 
 
 # ================================================================ halaman: kamus
 DROPPED = [
-    ("order_id", "ID unik pesanan, tidak punya makna prediktif.", ""),
-    ("return_reason", "Data leakage: alasan retur baru ada setelah retur diajukan.", "leak"),
-    ("order_date", "Tidak menunjukkan pola musiman terhadap retur.", ""),
-    ("origin_zone_code", "Kode mirip ID dengan lebih dari 10 ribu nilai unik dan 40% kosong.", ""),
-    ("product_certification", "95% kosong.", ""),
-    ("customer_city", "Sekitar 100 kota dengan hubungan sangat lemah terhadap retur (Cramér's V 0,07).", ""),
+    ("order_id", "ID unik pesanan, tidak punya makna prediktif."),
+    ("return_reason", "Data leakage: alasan retur baru ada setelah retur diajukan."),
+    ("order_date", "Tidak menunjukkan pola musiman terhadap retur."),
+    ("origin_zone_code", "Kode mirip ID dengan lebih dari 10 ribu nilai unik dan 40% kosong."),
+    ("product_certification", "95% kosong."),
+    ("customer_city", "Sekitar 100 kota dengan hubungan sangat lemah terhadap retur (Cramér's V 0,07)."),
 ]
 
 
@@ -411,22 +407,21 @@ def value_range(f):
     if f in CATEGORICAL_FEATURES:
         return ", ".join(cats[f])
     s = stats[f]
-    return f"{s['min']:g} sampai {s['max']:g} (median {s['median']:g})"
+    return f"{s['min']:g} sampai {s['max']:g} · median {s['median']:g}"
 
 
 def page_kamus():
-    header("Kamus Fitur", "Arti setiap fitur yang dipakai model, beserta kolom yang tidak dipakai.")
-    left, right = st.columns([1.75, 1], gap="medium")
-    with left:
-        for ic, title, _, feats in GROUPS:
-            with st.container(key=f"tile_dict_{ic}"):
-                html(ui.section_title(ic, title, f"{len(feats)} fitur"))
-                html(ui.kamus_table([(LABELS[f], f, DESCRIPTIONS[f], value_range(f)) for f in feats]))
-    with right:
-        with st.container(key="side"):
-            with st.container(key="tile_dropped"):
-                html(ui.section_title("block", "Kolom yang Tidak Dipakai", "Dibuang saat preprocessing"))
-                html(ui.dropped_list(DROPPED))
+    gap(40)
+    html(ui.intro("00", "Kamus fitur", "20 fitur", "Apa arti setiap kolom?", "*20 fitur*. Satu per satu.",
+                  meta_lines=["4 kelompok fitur", f"{len(DROPPED)} kolom tidak dipakai"],
+                  right_note="Rentang nilai diambil dari data latih."))
+    for gi, (ic, title, _, feats) in enumerate(GROUPS, 1):
+        gap(48)
+        html(ui.kamus_section(f"{gi:02d}", title, f"{len(feats)} fitur",
+                              [(LABELS[f], f, DESCRIPTIONS[f], value_range(f)) for f in feats]))
+    gap(48)
+    html(ui.kamus_section(f"{len(GROUPS) + 1:02d}", "Tidak dipakai", f"{len(DROPPED)} kolom",
+                          [(c, "Dibuang saat preprocessing", d, "") for c, d in DROPPED]))
 
 
 {"dashboard": page_dashboard, "prediksi": page_prediksi, "massal": page_massal, "kamus": page_kamus}[page]()

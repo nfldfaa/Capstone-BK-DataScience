@@ -1,195 +1,295 @@
 """Komponen tampilan (HTML + CSS) untuk aplikasi Streamlit Prediksi Retur.
 
-Dipisah dari app.py agar tampilan mudah dirawat. Semua fungsi di sini hanya
-menghasilkan string HTML, tanpa memanggil Streamlit.
+Gaya: editorial industrial. Latar putih, panel abu-abu bersudut tegas dengan satu sudut terpotong,
+judul huruf kapital lebar, label monospace, dan aksen biru elektrik.
+Semua fungsi di sini hanya menghasilkan string HTML, tanpa memanggil Streamlit.
 """
 import html
+import re
 
 import numpy as np
 
 # ------------------------------------------------------------------ token desain
-INK = "#111214"
-TEXT2 = "#5B5F69"      # teks sekunder, kontras 6:1 di atas putih
-TEXT3 = "#9A9EA8"      # hanya untuk teks besar / dekoratif
-CANVAS = "#EDEFF4"
-CARD = "#FFFFFF"
-SOFT = "#F2F3F7"
-LINE = "#E6E8EE"
-LIME = "#DCF36B"
-LIME_SOFT = "#F4FBD3"
-MINT = "#CDE7DA"
-TEAL = "#4FB3A0"
-TEAL_SOFT = "#E3F3EF"
-TEAL_DEEP = "#22786A"
-CORAL = "#E5484D"
-CORAL_SOFT = "#FDE9E9"
-CORAL_DEEP = "#B42318"
-AMBER = "#E3A008"
-AMBER_SOFT = "#FDF4DA"
-AMBER_DEEP = "#855C00"
-LAV_A = "#E8EAF4"
-LAV_B = "#D7DCEC"
+INK = "#1A1A1A"
+TEXT2 = "#5C5C5C"      # teks sekunder, kontras 6,7:1 di atas putih
+TEXT3 = "#8A8A8A"      # label kecil di atas abu-abu muda hanya untuk teks dekoratif
+PANEL = "#F2F2F2"
+LINE = "#E2E2E2"
+DARK = "#1E1E1E"
+DARK2 = "#333333"
+BLUE = "#2B4EFF"
+BLUE_SOFT = "#8FA2FF"
+GREEN = "#22B35E"
+RED = "#E5484D"
+AMBER = "#D99A00"
+WM = "#E8EAF5"
 
 FONT_IMPORT = (
-    "@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap');\n"
-    "@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&display=swap');\n"
+    "@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700;125,800"
+    "&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');\n"
+    "@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&display=swap');\n"
 )
 
-# CSS komponen: dipakai di aplikasi dan di pratinjau.
-COMPONENT_CSS = f"""
-.ui, .ui * {{ box-sizing:border-box; }}
-.ui {{ font-family:'Lexend', 'Inter', sans-serif; color:{INK}; font-weight:300; }}
-.ms {{ font-family:'Material Symbols Rounded'; font-weight:400; font-style:normal; font-size:20px; line-height:1;
-      display:inline-block; vertical-align:middle; letter-spacing:normal; text-transform:none; white-space:nowrap;
-      -webkit-font-smoothing:antialiased; font-feature-settings:'liga'; }}
+COMPONENT_CSS = """
+:root { --ink:#1A1A1A; --t2:#5C5C5C; --t3:#8A8A8A; --panel:#F2F2F2; --line:#E2E2E2; --dark:#1E1E1E;
+        --dark2:#333333; --blue:#2B4EFF; --blue-soft:#8FA2FF; --green:#22B35E; --red:#E5484D; --amber:#D99A00;
+        --cut:14px; }
+.ui, .ui * { box-sizing:border-box; }
+.ui { font-family:'Inter', sans-serif; color:var(--ink); font-size:15px; line-height:1.5; }
+.ms { font-family:'Material Symbols Sharp'; font-weight:400; font-style:normal; font-size:18px; line-height:1;
+      display:inline-block; vertical-align:middle; white-space:nowrap; -webkit-font-smoothing:antialiased; }
 
-/* --- header halaman --- */
-.ph {{ display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; }}
-.crumb {{ display:flex; align-items:center; gap:8px; color:{TEXT2}; font-size:13px; }}
-.crumb .ms {{ font-size:16px; }}
-.ptitle {{ font-weight:300; font-size:44px; letter-spacing:-0.02em; line-height:1.1; margin:10px 0 0 0; color:{INK}; }}
-.psub {{ color:{TEXT2}; font-size:15px; margin:8px 0 0 0; max-width:640px; line-height:1.5; }}
-.ph > div:first-child {{ flex:1 1 420px; min-width:0; }}
-.actions {{ display:flex; gap:8px; flex-wrap:wrap; flex:0 0 auto; }}
-.abtn {{ display:inline-block; line-height:42px; height:42px; padding:0 16px; white-space:nowrap; border-radius:999px;
-        background:{CARD}; color:{INK} !important; text-decoration:none !important; font-size:13px; font-weight:400;
-        transition:background .15s; }}
-.abtn:hover {{ background:{SOFT}; }}
-.abtn:focus-visible {{ outline:2px solid {INK}; outline-offset:2px; }}
-.abtn .ms {{ font-size:18px; margin-right:6px; vertical-align:-4px; }}
+/* --- tipografi --- */
+.dsp { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:800; text-transform:uppercase;
+       letter-spacing:-0.01em; line-height:0.98; margin:0; color:var(--ink); }
+.dsp mark { background:var(--blue); color:#fff; padding:0 .07em; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+.h1 { font-size:clamp(36px, 4.5vw, 68px); }
+.h2 { font-size:clamp(30px, 3.9vw, 58px); }
+.h3 { font-size:clamp(22px, 2.2vw, 30px); }
+.h4 { font-size:18px; font-weight:700; letter-spacing:0; }
+.mono { font-family:'JetBrains Mono', monospace; font-size:11px; text-transform:uppercase; letter-spacing:.06em;
+        color:var(--t2); font-weight:400; }
+.mono.blue { color:var(--blue); }
+.mono.ink { color:var(--ink); }
+.lead { border-left:2px solid var(--line); padding:2px 0 2px 14px; color:var(--t2); font-size:16px; line-height:1.55;
+        max-width:520px; margin:0; }
+.body { color:var(--t2); font-size:14px; line-height:1.55; margin:0; }
+.dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--green); margin-right:7px;
+       vertical-align:1px; }
+.dot.blue { background:var(--blue); }
 
-/* --- bento --- */
-.bento {{ display:grid; gap:16px; grid-template-columns:repeat(4, minmax(0,1fr));
-          grid-template-areas: "model f1 pr acc" "model cmp cmp donut" "tbl tbl tbl feat"; }}
-.tile {{ background:{CARD}; border-radius:28px; padding:22px 24px; min-width:0; }}
-.t-model {{ grid-area:model; background:linear-gradient(170deg, {LAV_A} 0%, {LAV_B} 100%); display:flex; flex-direction:column; }}
-.t-f1 {{ grid-area:f1; }} .t-pr {{ grid-area:pr; }} .t-acc {{ grid-area:acc; background:{MINT}; }}
-.t-cmp {{ grid-area:cmp; }} .t-donut {{ grid-area:donut; }} .t-tbl {{ grid-area:tbl; }} .t-feat {{ grid-area:feat; }}
+/* --- bentuk --- */
+.cut { clip-path:polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%); }
+.panel { background:var(--panel); }
+.btn { display:inline-block; background:var(--blue); color:#fff !important; text-decoration:none !important;
+       font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:800; text-transform:uppercase; font-size:16px;
+       padding:15px 22px; line-height:1.1; }
+.btn:hover { background:#1E3BE0; }
+.btn.block { display:block; }
+.btn-line { display:inline-block; border:1px solid var(--ink); color:var(--ink) !important; text-decoration:none !important;
+            font-family:'JetBrains Mono', monospace; font-size:12px; text-transform:uppercase; letter-spacing:.06em;
+            padding:11px 14px; line-height:1; background:#fff; }
+.btn-line:hover { background:var(--ink); color:#fff !important; }
+.btn:focus-visible, .btn-line:focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
+.tag { display:inline-block; font-family:'JetBrains Mono', monospace; font-size:11px; text-transform:uppercase;
+       letter-spacing:.06em; padding:6px 9px; line-height:1; white-space:nowrap; }
+.tag.blue { background:var(--blue); color:#fff; }
+.tag.ink { background:var(--ink); color:#fff; }
+.tag.line { border:1px solid var(--line); color:var(--t2); }
+.tag.red { background:#FCE7E7; color:#B42318; }
+.tag.amber { background:#FBF0D2; color:#7A5600; }
+.tag.green { background:#DDF3E6; color:#146C3A; }
+.hatch { background:repeating-linear-gradient(135deg, #E6E6E6 0 1px, transparent 1px 11px), #EDEDED; }
 
-/* --- isi tile --- */
-.th {{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }}
-.tt {{ font-size:17px; font-weight:400; margin:0; color:{INK}; }}
-.ts {{ font-size:12.5px; color:{TEXT2}; margin:4px 0 0 0; line-height:1.45; }}
-.circ {{ width:40px; height:40px; border-radius:50%; background:{SOFT}; display:inline-flex; align-items:center;
-        justify-content:center; flex:none; color:{INK}; }}
-.circ .ms {{ font-size:19px; }}
-.circ.w {{ background:rgba(255,255,255,.65); }}
-.big {{ white-space:nowrap; font-size:46px; font-weight:300; letter-spacing:-0.03em; line-height:1; color:{INK}; }}
-.big .d {{ color:{TEXT3}; }}
-.cap {{ font-size:12.5px; color:{TEXT2}; }}
-.pill {{ display:inline-block; line-height:30px; height:30px; padding:0 12px; border-radius:999px;
-        font-size:12.5px; font-weight:400; white-space:nowrap; }}
-.pill .ms {{ font-size:16px; margin-right:4px; vertical-align:-3px; }}
-.p-lime {{ background:{LIME}; color:{INK}; }}
-.p-soft {{ background:{SOFT}; color:{INK}; }}
-.p-dark {{ background:{INK}; color:#fff; }}
-.p-white {{ background:rgba(255,255,255,.7); color:{INK}; }}
-.p-teal {{ background:{TEAL_SOFT}; color:{TEAL_DEEP}; }}
-.p-coral {{ background:{CORAL_SOFT}; color:{CORAL_DEEP}; }}
-.p-amber {{ background:{AMBER_SOFT}; color:{AMBER_DEEP}; }}
+/* --- bar atas: brand --- */
+.brand { display:flex; align-items:center; gap:10px; }
+.brand .lg { width:22px; height:22px; background:var(--blue); border-bottom-left-radius:8px; flex:none; }
+.brand .wm { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:800; font-size:17px; letter-spacing:.01em;
+             white-space:nowrap; text-transform:uppercase; }
 
-/* model tile */
-.hero-ic {{ width:92px; height:92px; border-radius:28px; background:{INK}; color:{LIME}; display:flex;
-           align-items:center; justify-content:center; margin:26px 0 22px 0; box-shadow:0 18px 30px rgba(17,18,20,.18); }}
-.hero-ic .ms {{ font-size:46px; }}
-.mname {{ font-size:26px; font-weight:400; letter-spacing:-0.01em; }}
-.mfoot {{ margin-top:auto; background:rgba(255,255,255,.55); border-radius:22px; padding:16px 18px; }}
+/* --- rail bagian: nomor + judul di kiri, isi di kanan --- */
+.sec { display:grid; grid-template-columns:minmax(0, 220px) minmax(0, 1fr); gap:24px; }
+.rail { border-top:2px solid var(--ink); padding-top:20px; }
+.rail .t { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:800; font-size:17px; text-transform:uppercase;
+           margin-top:12px; }
+.rail .s { margin-top:8px; }
+.intro { padding:30px 32px 34px 32px; }
+.intro .dsp { margin-top:24px; }
+.intro .foot { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-top:44px; }
+.meta { border-left:2px solid #CFCFCF; padding-left:10px; line-height:1.7; }
 
-/* bar vertikal */
-.vb {{ display:flex; align-items:flex-end; gap:10px; height:172px; margin-top:16px; }}
-.vb .c {{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:8px; }}
-.vb .b {{ width:100%; max-width:46px; border-radius:14px; background:#E7E9F0; position:relative; }}
-.vb .b.on {{ background:{LIME}; }}
-.vb .lab {{ font-size:11.5px; color:{TEXT2}; }}
-.vb .tag {{ position:absolute; top:-34px; left:50%; transform:translateX(-50%); background:{LIME}; border-radius:999px;
-           padding:4px 9px; font-size:11.5px; color:{INK}; white-space:nowrap; }}
-.vb .val {{ position:absolute; top:-22px; left:0; right:0; text-align:center; font-size:11.5px; color:{TEXT2}; }}
+/* --- hero dashboard --- */
+.hero { display:grid; grid-template-columns:minmax(0, 1.05fr) minmax(0, 1fr); min-height:600px; }
+.hero-l { padding:38px 32px 32px 32px; display:flex; flex-direction:column; }
+.hero-l .eb { border-bottom:1px solid var(--line); padding-bottom:14px; }
+.hero-l .dsp { margin-top:34px; }
+.hero-l .lead { margin-top:34px; }
+.hero-l .cta { margin-top:auto; padding-top:36px; }
+.hero-l .cta .mono { margin-bottom:12px; }
+.hero-l .links { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.hero-r { background:var(--dark); color:#fff; display:flex; flex-direction:column; position:relative; min-height:100%; }
+.hero-r .grid-bg { position:absolute; inset:0; background-image:linear-gradient(#2A2A2A 1px, transparent 1px),
+                   linear-gradient(90deg, #2A2A2A 1px, transparent 1px); background-size:48px 48px; opacity:.6; }
+.ticket { position:relative; background:#fff; color:var(--ink); margin:28px; padding:16px 18px 14px 18px; width:min(380px, calc(100% - 56px)); }
+.ticket .row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.ticket .rt { display:flex; align-items:center; gap:12px; margin:14px 0 12px 0; }
+.ticket .rt .dsp { font-size:24px; }
+.ticket .ln { flex:1; height:3px; background:#E2E2E2; position:relative; }
+.ticket .ln i { position:absolute; left:0; top:0; bottom:0; background:var(--blue); }
+.hero-r .mid { position:relative; padding:12px 28px 28px 28px; margin-top:auto; }
+.hero-r .mid .dsp { color:#fff; font-size:clamp(34px, 4.4vw, 64px); }
+.params { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); border-top:1px solid #3A3A3A; margin-top:22px; }
+.params > div { padding:12px 10px 0 0; }
+.params .v { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:700; font-size:20px; color:#fff; margin-top:4px; }
+.hero-r .bar { position:relative; background:#111; display:flex; align-items:center; gap:18px; padding:16px 28px; }
+.hero-r .bar .dsp { color:#fff; font-size:18px; }
 
-/* bar horizontal */
-.hrow {{ display:flex; align-items:center; gap:12px; margin-top:12px; }}
-.hrow .k {{ width:74px; flex:none; font-size:12.5px; color:{TEXT2}; }}
-.hrow .v {{ height:40px; border-radius:14px; background:{SOFT}; display:flex; align-items:center; padding:0 14px;
-           font-size:14px; color:{INK}; }}
+/* --- strip KPI gelap --- */
+.kpis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); background:var(--dark); gap:1px; }
+.kpi { background:var(--dark); display:flex; justify-content:space-between; align-items:flex-end; gap:10px;
+       padding:20px 22px; border-left:1px solid #3A3A3A; min-width:0; }
+.kpi:first-child { border-left:none; }
+.kpi .n { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:800; font-size:56px; line-height:.8; color:#3A3A3A; }
+.kpi .r { text-align:right; min-width:0; }
+.kpi .v { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:800; font-size:26px; color:#fff; line-height:1; }
+.kpi .mono { color:#9A9A9A; margin-top:8px; }
 
-/* grup bar per model */
-.gb {{ display:flex; align-items:flex-end; gap:22px; margin-top:26px; }}
-.gb .g {{ flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:10px; }}
-.gb .bars {{ display:flex; align-items:flex-end; gap:6px; height:190px; width:100%; justify-content:center; }}
-.gb .b {{ width:30%; max-width:34px; border-radius:12px; position:relative; }}
-.gb .b span {{ position:absolute; top:-20px; left:50%; transform:translateX(-50%); font-size:11px; color:{TEXT2}; }}
-.gb .gl {{ font-size:12.5px; color:{INK}; text-align:center; }}
-.legend {{ display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:{TEXT2}; }}
-.legend i {{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; }}
+/* --- baris model (gaya akordeon) --- */
+.rows { margin-top:12px; }
+.mrow { background:var(--panel); display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 2.2fr) minmax(0, .9fr);
+        gap:24px; align-items:center; padding:22px 24px; border-top:1px solid #fff; }
+.mrow.best { background:#fff; outline:1px solid var(--line); outline-offset:-1px; }
+.mrow .dsp { font-size:20px; }
+.sc { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; }
+.sc .k { display:flex; justify-content:space-between; }
+.sc .v { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:700; font-size:18px; margin-top:4px; }
+.trk { height:4px; background:#DCDCDC; margin-top:8px; position:relative; }
+.trk i { position:absolute; left:0; top:0; bottom:0; background:var(--ink); }
+.mrow .m3 { text-align:right; }
+.mrow .m3 .mono { display:block; margin-top:6px; }
+.note { margin-top:14px; display:flex; gap:10px; align-items:flex-start; }
 
-/* donut */
-.dn {{ position:relative; width:176px; height:176px; margin:12px auto 0 auto; }}
-.dn svg {{ width:100%; height:100%; transform:rotate(-90deg); }}
-.dn .ctr {{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }}
-.dn .pc {{ font-size:36px; font-weight:400; letter-spacing:-0.03em; line-height:1; }}
-.dn .pc small {{ font-size:18px; color:{TEXT3}; }}
-.dn .cl {{ font-size:11.5px; color:{TEXT2}; margin-top:6px; text-align:center; }}
-.stats {{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); margin-top:18px; }}
-.stats > div {{ padding:0 12px; border-left:1px solid {LINE}; }}
-.stats > div:first-child {{ border-left:none; padding-left:0; }}
-.stats .n {{ font-size:20px; font-weight:400; }}
-.stats .l {{ font-size:11.5px; color:{TEXT2}; margin-top:2px; line-height:1.3; }}
+/* --- kartu hasil (3 kolom) --- */
+.cards { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; margin-top:12px; }
+.card { background:var(--panel); border:1px solid #EAEAEA; padding:20px 20px 22px 20px; display:flex; flex-direction:column; min-width:0; }
+.card .art { height:170px; margin-top:16px; display:flex; align-items:center; justify-content:center; }
+.big { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:800; font-size:clamp(48px, 5vw, 76px);
+       line-height:.9; letter-spacing:-0.02em; margin-top:28px; white-space:nowrap; }
+.big small { font-size:.32em; margin-left:.25em; letter-spacing:0; }
+.card .body { margin-top:12px; }
+.cm { display:grid; grid-template-columns:58px 1fr 1fr; gap:6px; margin-top:18px; align-items:center; }
+.cm .h { font-family:'JetBrains Mono', monospace; font-size:10px; text-transform:uppercase; letter-spacing:.05em;
+         color:var(--t2); padding:2px 0; }
+.cm .c { background:#fff; padding:12px; }
+.cm .c.on { background:var(--blue); color:#fff; }
+.cm .c.on .mono { color:#DCE2FF; }
+.cm .c .v { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:800; font-size:24px; line-height:1; }
+.cm .c .mono { margin-top:6px; }
 
-/* tabel */
-.tbl {{ width:100%; border-collapse:collapse; font-size:13px; margin-top:12px; }}
-.tbl th {{ text-align:left; font-weight:400; color:{TEXT2}; padding:10px; border-bottom:1px solid {LINE}; white-space:nowrap; }}
-.tbl td {{ padding:12px 10px; border-bottom:1px solid {SOFT}; vertical-align:middle; }}
-.tbl tr:last-child td {{ border-bottom:none; }}
-.tbl tr.best td {{ background:{LIME_SOFT}; }}
-.tbl .num {{ font-variant-numeric:tabular-nums; }}
-.scroll-x {{ overflow-x:auto; }}
-.trk {{ height:8px; border-radius:999px; background:{SOFT}; overflow:hidden; }}
-.trk > div {{ height:100%; border-radius:999px; }}
-.prog {{ display:flex; align-items:center; gap:10px; min-width:150px; }}
-.prog .trk {{ flex:1; }}
+/* --- bagian gelap: faktor --- */
+.darksec { background:var(--dark); color:#fff; padding:44px 28px 30px 28px; }
+.darksec .top { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap;
+                border-bottom:1px solid #3A3A3A; padding-bottom:26px; }
+.darksec .dsp { color:#fff; }
+.darksec .mono { color:#9A9A9A; }
+.tl { display:grid; grid-template-columns:minmax(0, 260px) minmax(0, 1fr); column-gap:24px; }
+.tl .axis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); padding:16px 0 6px 0; }
+.tl .axis span { border-left:1px solid #3A3A3A; padding-left:6px; }
+.tl .lab { padding:16px 0 12px 0; }
+.tl .lab .dsp { font-size:17px; }
+.tl .lab .dsp u { text-decoration:none; border-bottom:2px solid var(--blue); margin-right:10px; }
+.tl .lab .s { color:#9A9A9A; font-size:12.5px; margin-top:6px; }
+.tl .bar { padding:18px 0 12px 0; position:relative; }
+.tl .bar i { display:block; height:11px; background:#4A4A4A; }
+.tl .bar i.on { background-color:var(--blue); background-image:repeating-linear-gradient(135deg, var(--blue) 0 6px, #5571FF 6px 9px); }
+.tl .bar .mono { margin-top:8px; }
+.darksec .bottom { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; border-top:1px solid #3A3A3A;
+                   margin-top:18px; padding-top:18px; }
 
-/* daftar fitur */
-.fl {{ margin-top:8px; }}
-.fr {{ display:grid; grid-template-columns:22px minmax(0,1fr) 46px; gap:4px 10px; align-items:center; padding:9px 0;
-      border-bottom:1px solid {SOFT}; }}
-.fr:last-child {{ border-bottom:none; }}
-.fr .i {{ font-size:12px; color:{TEXT2}; }}
-.fr .n {{ font-size:13px; }}
-.fr .v {{ font-size:12.5px; text-align:right; font-variant-numeric:tabular-nums; }}
-.fr .trk {{ grid-column:2 / 4; }}
+/* --- form dan hasil prediksi --- */
+.res { background:var(--panel); padding:22px 22px 24px 22px; }
+.res .top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.res .big { margin-top:22px; }
+.gauge { height:10px; background:#DCDCDC; position:relative; margin-top:22px; }
+.gauge i { position:absolute; left:0; top:0; bottom:0; }
+.gauge b { position:absolute; top:-6px; bottom:-6px; width:2px; background:var(--ink); }
+.gscale { display:flex; justify-content:space-between; margin-top:8px; }
+.kv { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); border-top:1px solid var(--line); margin-top:20px; }
+.kv > div { padding:12px 10px 0 0; }
+.kv .v { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:700; font-size:20px; margin-top:4px; }
+.reco { border-left:2px solid var(--blue); padding:2px 0 2px 12px; margin-top:20px; font-size:14px; line-height:1.55; }
+.fx { margin-top:22px; border-top:1px solid var(--line); padding-top:16px; }
+.fxr { display:grid; grid-template-columns:minmax(0,1fr) 54px; gap:4px 12px; padding:10px 0; border-bottom:1px solid var(--line); }
+.fxr:last-child { border-bottom:none; }
+.fxr .n { font-size:14px; font-weight:500; }
+.fxr .v { text-align:right; font-family:'JetBrains Mono', monospace; font-size:13px; }
+.fxr .s { grid-column:1 / 3; }
+.fxr .trk { grid-column:1 / 3; margin-top:2px; height:3px; }
+.empty { border:1px dashed #CFCFCF; padding:28px 20px; text-align:center; margin-top:18px; }
+.empty .dsp { font-size:20px; margin-top:10px; }
+.grp { display:flex; justify-content:space-between; align-items:center; gap:10px; border-top:2px solid var(--ink);
+       padding-top:14px; }
+.grp .dsp { font-size:17px; }
+.steps { margin-top:8px; }
+.step { display:grid; grid-template-columns:44px minmax(0,1fr); gap:10px; padding:14px 0; border-bottom:1px solid var(--line); }
+.step:last-child { border-bottom:none; }
+.step .n { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:800; font-size:20px; }
+.step .n u { text-decoration:none; border-bottom:2px solid var(--blue); }
+.step .a { font-weight:500; font-size:15px; }
 
-/* kartu hasil prediksi */
-.res-empty {{ text-align:center; padding:18px 6px 6px 6px; }}
-.res-empty .ring {{ width:150px; height:150px; border-radius:50%; border:16px solid {SOFT}; margin:6px auto 18px auto;
-                   display:flex; align-items:center; justify-content:center; color:{TEXT3}; }}
-.note {{ border-radius:18px; padding:14px 16px; font-size:13px; line-height:1.55; margin-top:16px; }}
-.note b {{ font-weight:500; }}
-.legend2 {{ font-size:11.5px; color:{TEXT2}; margin-top:10px; }}
+/* --- kamus --- */
+.krow { background:var(--panel); display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+        gap:24px; padding:18px 22px; border-top:1px solid #fff; align-items:start; }
+.krow .dsp { font-size:15px; line-height:1.2; }
+.krow .mono { margin-top:6px; }
+.krow .r { text-align:right; }
+.krow .r .mono { margin-top:0; text-transform:none; letter-spacing:0; font-size:12px; line-height:1.5; }
 
-/* langkah */
-.step {{ display:flex; gap:12px; padding:10px 0; }}
-.step .num {{ width:30px; height:30px; border-radius:50%; background:{LIME}; display:flex; align-items:center;
-             justify-content:center; font-size:13px; flex:none; }}
-.step .a {{ font-size:14px; font-weight:400; }}
-.step .b {{ font-size:12.5px; color:{TEXT2}; margin-top:2px; line-height:1.45; }}
+/* --- footer --- */
+.foot4 { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:24px; border-top:1px solid var(--line); padding-top:22px; }
+.foot4 .mono.ink { line-height:2.1; }
+.foot4 a { color:var(--ink) !important; text-decoration:none !important; }
+.foot4 a:hover { color:var(--blue) !important; }
+.foot4 .dsp { font-size:18px; margin:10px 0 6px 0; }
+.wordmark { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:800; font-size:20.5vw; line-height:.8;
+            color:#E8EAF5; letter-spacing:-0.02em; margin:46px 0 20px 0; white-space:nowrap; overflow:hidden; text-align:center; }
+.legal { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:14px; }
+
+/* --- utilitas --- */
+.mt8 { margin-top:8px; } .mt12 { margin-top:12px; } .mt16 { margin-top:16px; } .mt24 { margin-top:24px; }
+.mt40 { margin-top:40px; } .mt64 { margin-top:64px; }
+.mob { display:none; }
 """
-
 
 TABLET_RULES = """
-  .bento { grid-template-columns:repeat(2, minmax(0,1fr));
-           grid-template-areas:"model f1" "model pr" "acc donut" "cmp cmp" "tbl tbl" "feat feat"; }
+  .hero { grid-template-columns:minmax(0,1fr); min-height:0; }
+  .hero-r { min-height:0; }
+  .hero-r .mid { margin-top:8px; }
+  .kpis { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .kpi:nth-child(3) { border-left:none; }
+  .sec { grid-template-columns:minmax(0,1fr); gap:16px; }
+  .cards { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .cards .card:nth-child(2) { grid-column:1 / 3; grid-row:2; }
+  .mrow { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .mrow .m3 { text-align:left; }
+  .tl { grid-template-columns:minmax(0, 190px) minmax(0,1fr); }
+  .foot4 { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .krow { grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); }
+  .krow .r { grid-column:1 / 3; text-align:left; }
 """
 MOBILE_RULES = """
-  .bento { grid-template-columns:minmax(0,1fr);
-           grid-template-areas:"model" "f1" "pr" "acc" "donut" "cmp" "tbl" "feat"; }
-  .ptitle { font-size:34px; }
-  .tile { padding:18px; border-radius:22px; }
-  .gb { gap:10px; }
-  .tbl .opt { display:none; }
-  .prog { min-width:110px; }
+  .ui { font-size:14px; }
+  .hero-l { padding:26px 18px 22px 18px; }
+  .hero-r .mid { padding:8px 18px 22px 18px; }
+  .ticket { margin:18px; width:calc(100% - 36px); }
+  .params { grid-template-columns:repeat(3, minmax(0,1fr)); row-gap:12px; }
+  .hero-r .bar { padding:14px 18px; }
+  .kpis { grid-template-columns:minmax(0,1fr); }
+  .kpi { padding:16px 18px; border-left:none; border-top:1px solid #3A3A3A; }
+  .kpi:first-child { border-top:none; }
+  .kpi .n { font-size:38px; }
+  .kpi .v { font-size:20px; }
+  .intro { padding:22px 18px 24px 18px; }
+  .intro .foot { margin-top:28px; }
+  .cards { grid-template-columns:minmax(0,1fr); }
+  .cards .card:nth-child(2) { grid-column:auto; grid-row:auto; }
+  .mrow { padding:18px; }
+  .sc { gap:10px; }
+  .darksec { padding:30px 18px 22px 18px; }
+  .tl { grid-template-columns:minmax(0,1fr); }
+  .tl .axis-wrap { display:none; }
+  .tl .lab { padding:16px 0 0 0; }
+  .tl .bar { padding:8px 0 10px 0; }
+  .krow { grid-template-columns:minmax(0,1fr); gap:8px; padding:16px 18px; }
+  .krow .r { grid-column:auto; }
+  .foot4 { grid-template-columns:minmax(0,1fr); gap:18px; }
+  .mob { display:block; }
 """
-COMPONENT_CSS += "@media (max-width: 1180px) {" + TABLET_RULES + "}\n@media (max-width: 680px) {" + MOBILE_RULES + "}\n"
+COMPONENT_CSS += ("@media (max-width: 1180px) {" + TABLET_RULES + "}\n"
+                  "@media (max-width: 680px) {" + MOBILE_RULES + "}\n")
 
 
+# ------------------------------------------------------------------ util
 def icon(name, size=None):
     st_ = f' style="font-size:{size}px"' if size else ""
     return f'<span class="ms" aria-hidden="true"{st_}>{name}</span>'
@@ -199,149 +299,188 @@ def esc(x):
     return html.escape(str(x))
 
 
-def split_num(v, digits=1, suffix="%"):
-    w, d = f"{v:.{digits}f}".split(".")
-    return f'{w}<span class="d">.{d}{suffix}</span>'
+def hl(text):
+    """Teks judul: bagian di antara *bintang* diberi sorotan biru."""
+    return re.sub(r"\*(.+?)\*", r"<mark>\1</mark>", esc(text))
 
 
-def page_header(crumb, title, sub, links):
-    acts = "".join(f'<a class="abtn" href="{u}" target="_blank" rel="noopener">{icon(i)} {esc(t)}</a>'
-                   for i, t, u in links)
-    return f"""<div class="ui ph"><div>
-      <div class="crumb">{icon("home")} {esc(crumb)} {icon("arrow_forward")} {icon("folder")} {esc(title)}</div>
-      <h1 class="ptitle">{esc(title)}</h1><p class="psub">{esc(sub)}</p></div>
-      <div class="actions">{acts}</div></div>"""
+def pct(v, digits=1):
+    return f"{v * 100:.{digits}f}"
 
 
-def donut_svg(p, color, track=SOFT, stroke=18):
-    r = 50 - stroke / 2
-    circ = 2 * np.pi * r
-    return (f'<svg viewBox="0 0 100 100" role="img" aria-hidden="true">'
-            f'<circle cx="50" cy="50" r="{r}" fill="none" stroke="{track}" stroke-width="{stroke}"/>'
-            f'<circle cx="50" cy="50" r="{r}" fill="none" stroke="{color}" stroke-width="{stroke}" '
-            f'stroke-linecap="round" stroke-dasharray="{circ * p:.2f} {circ:.2f}"/></svg>')
+# ------------------------------------------------------------------ kerangka
+def brand(name):
+    return f'<div class="ui brand"><span class="lg" aria-hidden="true"></span><span class="wm">{esc(name)}</span></div>'
 
 
-def dashboard(meta, comp, imp, labels):
-    """Bento grid halaman Dashboard. comp: DataFrame perbandingan 9 model; imp: permutation importance."""
+def intro(num, rail_title, rail_sub, eyebrow, title, lead=None, meta_lines=None, right_note=None):
+    """Bagian pembuka halaman: rail kiri (nomor + judul) dan panel abu-abu berisi judul besar."""
+    lead_html = f'<p class="lead mt24">{esc(lead)}</p>' if lead else ""
+    foot = ""
+    if meta_lines or right_note:
+        ml = "".join(f"<div>{esc(x)}</div>" for x in (meta_lines or []))
+        rn = f'<div class="mono">{esc(right_note)}</div>' if right_note else ""
+        foot = f'<div class="foot"><div class="mono meta">{ml}</div>{rn}</div>'
+    sub = f'<div class="mono s">{esc(rail_sub)}</div>' if rail_sub else ""
+    return f"""<div class="ui sec"><div class="rail"><div class="mono blue">{esc(num)} /</div>
+      <div class="t">{esc(rail_title)}</div>{sub}</div>
+      <div class="panel cut intro"><div class="mono">[ {esc(eyebrow)} ]</div>
+      <h1 class="dsp h2">{hl(title)}</h1>{lead_html}{foot}</div></div>"""
+
+
+def side_intro(eyebrow, title, lead):
+    """Judul untuk kolom kiri halaman yang berisi form (gaya bagian kontak referensi)."""
+    return f"""<div class="ui"><div class="mono">[ {esc(eyebrow)} ]</div>
+      <h1 class="dsp h2 mt24">{hl(title)}</h1><p class="lead mt24">{esc(lead)}</p></div>"""
+
+
+def group_head(num, title, tag=None):
+    t = f'<span class="tag blue">{esc(tag)}</span>' if tag else ""
+    return (f'<div class="ui grp"><div><span class="mono blue">{esc(num)} /</span> '
+            f'<span class="dsp h4" style="margin-left:6px">{esc(title)}</span></div>{t}</div>')
+
+
+def mono(text, cls=""):
+    return f'<div class="ui"><div class="mono {cls}">{esc(text)}</div></div>'
+
+
+# ------------------------------------------------------------------ dashboard
+def dashboard(meta, comp, imp, labels, links):
     m = meta["metrics"]
     best, best_sc = meta["model_name"], meta["scenario"]
     short = {"1. Direct": "Direct", "2. Preprocessing": "Preprocessing", "3. Tuning": "Tuning"}
-    mshort = {"Logistic Regression": "Logistic Regression", "Random Forest": "Random Forest",
-              "Voting (LR+KNN+DT)": "Voting"}
-    prep = comp[(comp["Model"] == best) & (comp["Skenario"] == "2. Preprocessing")]["F1-score"].iloc[0]
-    d_f1 = m["F1-score"] - prep
+    rf = comp[comp["Model"] == best].set_index("Skenario")["F1-score"]
     cm = np.array(meta["confusion_matrix"])
-    fp, fn, tp = cm[0, 1], cm[1, 0], cm[1, 1]
+    tn, fp, fn, tp = cm[0, 0], cm[0, 1], cm[1, 0], cm[1, 1]
+    colab = links[0][2]
 
-    # 1. model
-    t_model = f"""<div class="tile t-model">
-      <div class="th"><p class="tt">Model Terpilih</p><span class="pill p-lime">{icon("bolt")} Tuning</span></div>
-      <div class="hero-ic">{icon("forest")}</div>
-      <div class="mname">{esc(best)}</div>
-      <p class="ts">Ensemble bagging. Dipilih karena F1-score tertinggi dengan precision dan recall paling seimbang.</p>
-      <div class="mfoot" style="margin-top:22px">
-        <div class="cap">F1-score pada data uji</div>
-        <div class="big" style="margin-top:8px">{split_num(m['F1-score'] * 100)}</div>
-        <div class="cap" style="margin-top:8px">{icon("trending_up", 15)} naik {d_f1 * 100:+.1f} poin setelah tuning</div>
+    # --- hero
+    link_btns = "".join(f'<a class="btn-line" href="{u}" target="_blank" rel="noopener">{esc(t)} ↗</a>'
+                        for _, t, u in links[1:])
+    params = meta["best_params"]
+    plabel = {"n_estimators": "Pohon", "max_depth": "Kedalaman", "max_features": "Fitur/split",
+              "min_samples_split": "Min. split", "min_samples_leaf": "Min. daun"}
+    pcells = "".join(f'<div><div class="mono">{plabel.get(k, k)}</div><div class="v">{v:g}</div></div>'
+                     for k, v in sorted(params.items(), key=lambda kv: list(plabel).index(kv[0])
+                                        if kv[0] in plabel else 9))
+    gain = rf[best_sc] - rf["2. Preprocessing"]
+    hero = f"""<div class="ui hero">
+      <div class="hero-l">
+        <div class="mono eb">Capstone Bimbingan Karir Data Science · BK-DS-07</div>
+        <h1 class="dsp h1">{hl("Tahu pesanan mana yang *akan diretur*, sebelum terjadi.")}</h1>
+        <p class="lead">Model machine learning yang memperkirakan peluang sebuah pesanan e-commerce diajukan retur,
+        dilatih dari 25.000 data pesanan.</p>
+        <div class="cta"><div class="mono">Langkah pertama · lihat cara modelnya dibuat</div>
+          <a class="btn cut block" href="{colab}" target="_blank" rel="noopener">› Buka notebook Colab</a>
+          <div class="links">{link_btns}</div></div>
+      </div>
+      <div class="hero-r"><div class="grid-bg"></div>
+        <div class="ticket"><div class="row"><span class="mono ink">RF-TUNING-2026</span>
+          <span class="mono blue"><span class="dot blue"></span>Aktif</span></div>
+          <div class="rt"><span class="dsp">{rf['2. Preprocessing']:.3f}</span><span class="ln"><i style="width:62%"></i></span>
+          <span class="dsp">{rf[best_sc]:.3f}</span></div>
+          <div class="row"><span class="mono">F1 sebelum tuning</span><span class="mono">sesudah tuning</span></div></div>
+        <div class="mid"><div class="mono" style="color:#9A9A9A">Model terpilih</div>
+          <div class="dsp mt8">{esc(best)}</div>
+          <div class="params">{pcells}</div></div>
+        <div class="bar"><span class="mono" style="color:#9A9A9A">F1 naik</span>
+          <span class="dsp">+{gain * 100:.1f} poin</span><span class="mono" style="color:#9A9A9A;margin-left:auto">
+          RandomizedSearchCV · Stratified 5-fold</span></div>
       </div></div>"""
 
-    # 2. f1 per skenario (model terbaik)
-    rows = comp[comp["Model"] == best].set_index("Skenario")["F1-score"]
-    bars = []
-    for sc, lab in short.items():
-        v = rows[sc]
-        on = sc == best_sc
-        top = f'<span class="tag">{v:.3f}</span>' if on else f'<span class="val">{v:.3f}</span>'
-        bars.append(f'<div class="c"><div class="b {"on" if on else ""}" style="height:{v * 130:.0f}px">{top}</div>'
-                    f'<div class="lab">{lab}</div></div>')
-    t_f1 = f"""<div class="tile t-f1"><div class="th"><div><p class="tt">F1 per Skenario</p>
-      <p class="ts">{esc(best)}</p></div><span class="circ">{icon("bar_chart")}</span></div>
-      <div class="vb">{"".join(bars)}</div></div>"""
+    # --- strip KPI
+    kp = [("F1-score", m["F1-score"], "Metrik utama"), ("Precision", m["Precision"], "Prediksi retur yang benar"),
+          ("Recall", m["Recall"], "Retur yang dikenali"), ("Accuracy", m["Accuracy"], f"{meta['n_test']:,} data uji")]
+    kpis = "".join(f'<div class="kpi"><span class="n">{i:02d}</span><div class="r"><div class="v">{pct(v)}%</div>'
+                   f'<div class="mono">{esc(a)} · {esc(b)}</div></div></div>' for i, (a, v, b) in enumerate(kp, 1))
+    kpis = f'<div class="ui kpis">{kpis}</div>'
 
-    # 3. precision & recall
-    t_pr = f"""<div class="tile t-pr"><div class="th"><div><p class="tt">Precision & Recall</p>
-      <p class="ts">Keseimbangan dua jenis kesalahan</p></div><span class="circ">{icon("balance")}</span></div>
-      <div class="cap" style="margin-top:16px">Recall · retur yang berhasil dikenali</div>
-      <div class="hrow" style="margin-top:6px"><div class="v" style="width:{m['Recall'] * 100:.0f}%">{m['Recall']:.1%}</div></div>
-      <div class="cap" style="margin-top:14px">Precision · prediksi retur yang benar</div>
-      <div class="hrow" style="margin-top:6px"><div class="v" style="width:{m['Precision'] * 100:.0f}%">{m['Precision']:.1%}</div></div>
-      </div>"""
-
-    # 4. accuracy (mint)
-    t_acc = f"""<div class="tile t-acc"><div class="th"><p class="tt">Accuracy</p>
-      <span class="circ w">{icon("verified")}</span></div>
-      <div class="big" style="margin-top:34px">{split_num(m['Accuracy'] * 100)}</div>
-      <div class="cap" style="margin-top:8px;color:#3B4A44">dari {meta['n_test']:,} pesanan data uji</div>
-      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:30px;flex-wrap:wrap">
-        <span class="pill p-white">baseline 75%</span><span class="pill p-white">ambang {meta['threshold']:.0%}</span></div></div>"""
-
-    # 5. perbandingan F1 9 model (grup bar)
-    colors = {"1. Direct": "#D5D8E0", "2. Preprocessing": TEAL, "3. Tuning": LIME}
-    groups = []
-    for mdl in ["Logistic Regression", "Random Forest", "Voting (LR+KNN+DT)"]:
+    # --- 01 perbandingan model
+    sec1 = intro("01", "Perbandingan", "9 model", "Model mana yang paling baik?",
+                 f"*{best}*. Terbaik dari 9 model.",
+                 meta_lines=["3 algoritma × 3 skenario", "diukur pada data uji yang sama"],
+                 right_note="Dipilih dari F1-score, bukan accuracy.")
+    rows = []
+    desc = {"Logistic Regression": "Model linear, cepat dan mudah dijelaskan.",
+            "Random Forest": "Gabungan banyak decision tree (bagging).",
+            "Voting (LR+KNN+DT)": "Voting soft dari LR, KNN, dan Decision Tree."}
+    for i, mdl in enumerate(["Logistic Regression", "Random Forest", "Voting (LR+KNN+DT)"], 1):
         sub = comp[comp["Model"] == mdl].set_index("Skenario")
-        bs = "".join(f'<div class="b" style="height:{sub.loc[sc, "F1-score"] * 165:.0f}px;background:{colors[sc]}'
-                     f'{";outline:2px solid " + INK if (mdl == best and sc == best_sc) else ""}">'
-                     f'<span>{sub.loc[sc, "F1-score"]:.2f}</span></div>' for sc in short)
-        groups.append(f'<div class="g"><div class="bars">{bs}</div><div class="gl">{mshort[mdl]}</div></div>')
-    legend = "".join(f'<span><i style="background:{colors[sc]}"></i>{lab}</span>' for sc, lab in short.items())
-    t_cmp = f"""<div class="tile t-cmp"><div class="th"><div><p class="tt">Perbandingan F1-score</p>
-      <p class="ts">3 kategori model × 3 skenario eksperimen</p></div><div class="legend">{legend}</div></div>
-      <div class="gb">{"".join(groups)}</div>
-      <p class="ts" style="margin-top:14px">{icon("info", 15)} Skor Direct tampak tinggi karena memakai
-      <b>return_reason</b> (data leakage) dan data uji masih berisi duplikat, sehingga tidak dipilih.</p></div>"""
+        is_best = mdl == best
+        cells = []
+        for sc, lab in short.items():
+            v = sub.loc[sc, "F1-score"]
+            on = is_best and sc == best_sc
+            col = "var(--blue)" if on else ("#BDBDBD" if sc == "1. Direct" else "var(--ink)")
+            cells.append(f'<div><div class="k"><span class="mono">{lab}</span></div><div class="v">{v:.3f}</div>'
+                         f'<div class="trk"><i style="width:{v * 100:.0f}%;background:{col}"></i></div></div>')
+        t = sub.loc[best_sc]
+        right = ('<span class="tag blue">Terpilih</span>' if is_best else '<span class="tag line">Pembanding</span>')
+        rows.append(f"""<div class="mrow {'best' if is_best else ''}"><div><div class="dsp">{i:02d} {esc(mdl.split(' (')[0])}</div>
+          <p class="body mt8">{esc(desc[mdl])}</p></div><div class="sc">{''.join(cells)}</div>
+          <div class="m3">{right}<span class="mono">P {t['Precision']:.2f} · R {t['Recall']:.2f} · Acc {t['Accuracy']:.2f}</span></div></div>""")
+    note = ('<div class="note"><span class="tag line">Catatan</span><p class="body">Skor Direct tampak tinggi karena masih '
+            'memakai <b>return_reason</b> (data leakage: alasan retur baru ada setelah retur diajukan) dan data uji '
+            'berisi duplikat data latih. Karena itu skenario Direct tidak dipakai.</p></div>')
+    sec1 += f'<div class="ui rows">{"".join(rows)}</div><div class="ui">{note}</div>'
 
-    # 6. donut: retur yang tertangkap
-    rec = tp / (tp + fn)
-    t_donut = f"""<div class="tile t-donut"><div class="th"><div><p class="tt">Retur Tertangkap</p>
-      <p class="ts">Dari {tp + fn:,} pesanan retur di data uji</p></div><span class="circ">{icon("target")}</span></div>
-      <div class="dn">{donut_svg(rec, TEAL)}<div class="ctr"><div class="pc">{rec * 100:.0f}<small>%</small></div>
-      <div class="cl">tertangkap</div></div></div>
-      <div class="stats"><div><div class="n">{tp:,}</div><div class="l">Tertangkap</div></div>
-        <div><div class="n">{fn:,}</div><div class="l">Terlewat</div></div>
-        <div><div class="n">{fp:,}</div><div class="l">Alarm palsu</div></div></div></div>"""
+    # --- 02 evaluasi: 3 kartu
+    sec2 = intro("02", "Evaluasi", "Data uji", "Seberapa bisa diandalkan?",
+                 "*Diukur*, bukan diklaim.",
+                 meta_lines=[f"{meta['n_test']:,} pesanan data uji", f"CV F1 {meta['cv_f1']:.3f} · ambang {meta['threshold']:.0%}"],
+                 right_note="Angka diambil dari data yang tidak dipakai saat latihan.")
+    r = tp / (tp + fn)
+    p = tp / (tp + fp)
+    circ = 2 * np.pi * 34
+    donut = (f'<svg width="150" height="150" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" '
+             f'fill="none" stroke="#D6D6D6" stroke-width="12"/><circle cx="50" cy="50" r="34" fill="none" stroke="{BLUE}" '
+             f'stroke-width="12" stroke-dasharray="{circ * r:.1f} {circ:.1f}" transform="rotate(-90 50 50)"/></svg>')
+    rings = ('<svg width="150" height="150" viewBox="0 0 100 100" aria-hidden="true">' +
+             "".join(f'<circle cx="50" cy="50" r="{rr}" fill="none" stroke="{INK}" stroke-width="1" stroke-dasharray="2 2"/>'
+                     for rr in (44, 34, 24)) + f'<circle cx="50" cy="50" r="12" fill="{BLUE}"/></svg>')
+    c1 = f"""<div class="card"><div class="mono">Recall · retur tertangkap</div><div class="art hatch">{donut}</div>
+      <div class="big">{pct(r)}<small>%</small></div><p class="body">{tp:,} dari {tp + fn:,} pesanan retur dikenali model.</p></div>"""
+    c2 = f"""<div class="card" style="background:#fff"><div class="mono">Confusion matrix</div>
+      <div class="dsp h3 mt16">{tp:,} retur tertangkap, {fn:,} terlewat.</div>
+      <div class="cm"><span></span><span class="h">Prediksi tidak</span><span class="h">Prediksi retur</span>
+        <span class="h">Aktual tidak</span>
+        <div class="c"><div class="v">{tn:,}</div><div class="mono">Benar tidak retur</div></div>
+        <div class="c"><div class="v">{fp:,}</div><div class="mono">Alarm palsu</div></div>
+        <span class="h">Aktual retur</span>
+        <div class="c"><div class="v">{fn:,}</div><div class="mono">Terlewat</div></div>
+        <div class="c on"><div class="v">{tp:,}</div><div class="mono">Tertangkap</div></div></div></div>"""
+    c3 = f"""<div class="card"><div class="mono">Precision · tebakan yang tepat</div><div class="art hatch">{rings}</div>
+      <div class="big">{pct(p)}<small>%</small></div><p class="body">Dari {tp + fp:,} pesanan yang ditandai retur, {tp:,} memang diretur.</p></div>"""
+    sec2 += f'<div class="ui cards">{c1}{c2}{c3}</div>'
 
-    # 7. tabel 9 model
-    tone = {"1. Direct": "p-soft", "2. Preprocessing": "p-teal", "3. Tuning": "p-lime"}
-    trs = []
-    for _, r in comp.iterrows():
-        is_best = r["Model"] == best and r["Skenario"] == best_sc
-        bc = INK if is_best else ("#D5D8E0" if r["Skenario"] == "1. Direct" else TEAL)
-        badge = ' <span class="pill p-dark" style="height:24px;line-height:24px;margin-left:6px">Terbaik</span>' if is_best else ""
-        trs.append(f"""<tr class="{'best' if is_best else ''}"><td>{esc(r['Model'])}{badge}</td>
-          <td><span class="pill {tone[r['Skenario']]}" style="height:26px;line-height:26px">{short[r['Skenario']]}</span></td>
-          <td class="num opt">{r['Accuracy']:.3f}</td><td class="num opt">{r['Precision']:.3f}</td><td class="num opt">{r['Recall']:.3f}</td>
-          <td><div class="prog"><div class="trk"><div style="width:{r['F1-score'] * 100:.0f}%;background:{bc}"></div></div>
-          <span class="num">{r['F1-score']:.3f}</span></div></td></tr>""")
-    t_tbl = f"""<div class="tile t-tbl"><div class="th"><div><p class="tt">Hasil 9 Model</p>
-      <p class="ts">Diukur pada data uji yang sama untuk setiap skenario</p></div><span class="circ">{icon("table_chart")}</span></div>
-      <div class="scroll-x"><table class="tbl"><thead><tr><th>Model</th><th>Skenario</th><th class="opt">Accuracy</th><th class="opt">Precision</th>
-      <th class="opt">Recall</th><th>F1-score</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div></div>"""
+    # --- bagian gelap: faktor berpengaruh
+    top = imp.head(6).reset_index(drop=True)
+    vmax = float(np.ceil(top["penurunan_F1"].max() * 10) / 10) or 0.1
+    ticks = "".join(f'<span class="mono">{vmax * k / 4:.3f}</span>' for k in range(4))
+    trs = [f'<div class="axis-wrap"></div><div class="axis-wrap"><div class="axis">{ticks}</div></div>']
+    for i, row in top.iterrows():
+        w = max(1.5, 100 * max(row["penurunan_F1"], 0) / vmax)
+        trs.append(f"""<div class="lab"><div class="dsp"><u>{i + 1:02d}</u>{esc(labels.get(row['fitur'], row['fitur']))}</div>
+          <div class="s">{esc(row['fitur'])}</div></div>
+          <div class="bar"><i class="{'on' if i == 0 else ''}" style="width:{w:.1f}%"></i>
+          <div class="mono" style="{'color:#8FA2FF' if i == 0 else ''}">F1 turun {row['penurunan_F1']:.3f}</div></div>""")
+    dark = f"""<div class="ui darksec"><div class="top"><h2 class="dsp h2">Apa yang memicu retur?</h2>
+      <span class="mono">Permutation importance · 6 fitur teratas</span></div>
+      <div class="tl">{''.join(trs)}</div>
+      <div class="bottom"><span class="mono" style="color:#8FA2FF">→ Pelanggan yang sering menghubungi layanan dukungan paling berisiko retur</span>
+      <span class="mono">[ Makin panjang bar, makin besar pengaruhnya ]</span></div></div>"""
 
-    # 8. fitur paling berpengaruh
-    top = imp.head(8)
-    vmax = top["penurunan_F1"].max()
-    frs = []
-    for i, r in enumerate(top.itertuples(), 1):
-        w = max(2, 100 * max(r.penurunan_F1, 0) / vmax)
-        c = INK if i == 1 else (TEAL if i <= 4 else "#C9CDD6")
-        frs.append(f'<div class="fr"><span class="i">{i:02d}</span><span class="n">{esc(labels.get(r.fitur, r.fitur))}</span>'
-                   f'<span class="v">{r.penurunan_F1:.3f}</span><div class="trk"><div style="width:{w:.0f}%;background:{c}">'
-                   f'</div></div></div>')
-    t_feat = f"""<div class="tile t-feat"><div class="th"><div><p class="tt">Faktor Paling Berpengaruh</p>
-      <p class="ts">Turunnya F1 jika nilai fitur diacak</p></div><span class="circ">{icon("insights")}</span></div>
-      <div class="fl">{"".join(frs)}</div></div>"""
-
-    return f'<div class="ui bento">{t_model}{t_f1}{t_pr}{t_acc}{t_cmp}{t_donut}{t_tbl}{t_feat}</div>'
+    big_gap = '<div style="height:72px"></div>'
+    return hero + kpis + big_gap + sec1 + big_gap + sec2 + big_gap + dark
 
 
+# ------------------------------------------------------------------ prediksi
 RISK = {
-    "Tinggi": (CORAL, CORAL_SOFT, "p-coral",
-               "Hubungi pelanggan secara proaktif, pastikan produk sesuai pesanan sebelum dikirim, dan prioritaskan keluhan yang sudah masuk."),
-    "Sedang": (AMBER, AMBER_SOFT, "p-amber",
-               "Pantau pesanan ini, kirim informasi pengiriman yang jelas, dan tanggapi kontak pelanggan dengan cepat."),
-    "Rendah": (TEAL, TEAL_SOFT, "p-teal", "Proses pesanan seperti biasa."),
+    "Tinggi": (RED, "red", "Hubungi pelanggan lebih dulu, pastikan produk sesuai pesanan sebelum dikirim, "
+                           "dan prioritaskan keluhan yang sudah masuk."),
+    "Sedang": (AMBER, "amber", "Pantau pesanan ini, kirim informasi pengiriman yang jelas, dan tanggapi kontak "
+                               "pelanggan dengan cepat."),
+    "Rendah": (GREEN, "green", "Proses pesanan seperti biasa."),
 }
 
 
@@ -353,133 +492,87 @@ def risk_level(p, threshold):
     return "Rendah"
 
 
-def result_card(p, threshold, base_rate):
+def result_panel(p, threshold, base_rate, exp=None, fmt=str):
     if p is None:
-        return f"""<div class="ui"><div class="th"><div><p class="tt">Hasil Prediksi</p>
-          <p class="ts">Peluang pesanan diajukan retur</p></div><span class="circ">{icon("donut_large")}</span></div>
-          <div class="res-empty"><div class="ring">{icon("query_stats", 38)}</div>
-          <div style="font-size:15px;font-weight:400">Belum ada prediksi</div>
-          <p class="ts" style="max-width:250px;margin:6px auto 0 auto">Isi data pesanan, lalu tekan
-          <b>Prediksi peluang retur</b>. Hasilnya muncul di sini.</p></div></div>"""
+        return """<div class="ui res cut"><div class="top"><span class="mono ink">Hasil prediksi</span>
+          <span class="tag line">Menunggu data</span></div>
+          <div class="empty"><div class="mono">Belum ada prediksi</div><div class="dsp">Isi form, lalu tekan prediksi.</div>
+          <p class="body mt8">Peluang retur, tingkat risiko, dan faktor penyebabnya muncul di sini.</p></div></div>"""
     level = risk_level(p, threshold)
-    color, soft, pill, reco = RISK[level]
+    color, tone, reco = RISK[level]
     verdict = "Berpotensi diretur" if p >= threshold else "Tidak berpotensi diretur"
-    return f"""<div class="ui"><div class="th"><div><p class="tt">Hasil Prediksi</p><p class="ts">{verdict}</p></div>
-      <span class="pill {pill}">Risiko {level}</span></div>
-      <div class="dn" style="width:190px;height:190px">{donut_svg(p, color)}<div class="ctr">
-        <div class="pc">{p * 100:.1f}<small>%</small></div><div class="cl">peluang retur</div></div></div>
-      <div class="stats"><div><div class="n">{threshold:.0%}</div><div class="l">Ambang keputusan</div></div>
-        <div><div class="n">{base_rate:.0%}</div><div class="l">Rata-rata retur</div></div>
-        <div><div class="n">{p / base_rate:.1f}×</div><div class="l">Dibanding rata-rata</div></div></div>
-      <div class="note" style="background:{soft}"><b>Rekomendasi.</b> {reco}</div></div>"""
+    fx = ""
+    if exp is not None and not exp.empty:
+        vmax = exp["kontribusi"].abs().max()
+        rows = []
+        for _, r in exp.iterrows():
+            up = r["kontribusi"] > 0
+            c = RED if up else GREEN
+            rows.append(f'<div class="fxr"><span class="n">{esc(r["label"])}</span>'
+                        f'<span class="v" style="color:{c}">{r["kontribusi"] * 100:+.0f}%</span>'
+                        f'<span class="mono s">Input {esc(fmt(r["nilai_input"]))} · umum {esc(fmt(r["nilai_umum"]))}</span>'
+                        f'<span class="trk"><i style="width:{100 * abs(r["kontribusi"]) / vmax:.0f}%;background:{c}"></i></span></div>')
+        fx = (f'<div class="fx"><div class="mono ink">Faktor berpengaruh</div><p class="body mt8">Perubahan peluang jika '
+              f'fitur diganti ke nilai umumnya. <span style="color:{RED}">Merah</span> menaikkan, '
+              f'<span style="color:{GREEN}">hijau</span> menurunkan.</p>{"".join(rows)}</div>')
+    elif exp is not None:
+        fx = '<div class="fx"><p class="body">Input ini mirip pesanan pada umumnya, tidak ada fitur yang menonjol.</p></div>'
+    return f"""<div class="ui res cut"><div class="top"><span class="mono ink">Hasil prediksi · {esc(verdict)}</span>
+      <span class="tag {tone}">Risiko {level}</span></div>
+      <div class="big">{pct(p)}<small>%</small></div><div class="mono mt8">Peluang pesanan diajukan retur</div>
+      <div class="gauge"><i style="width:{p * 100:.1f}%;background:{color}"></i><b style="left:{threshold * 100:.0f}%"></b></div>
+      <div class="gscale"><span class="mono">0%</span><span class="mono">Ambang {threshold:.0%}</span><span class="mono">100%</span></div>
+      <div class="kv"><div><div class="mono">Ambang</div><div class="v">{threshold:.0%}</div></div>
+        <div><div class="mono">Rata-rata retur</div><div class="v">{base_rate:.0%}</div></div>
+        <div><div class="mono">Vs rata-rata</div><div class="v">{p / base_rate:.1f}×</div></div></div>
+      <div class="reco"><div class="mono ink">Rekomendasi</div><div class="mt8">{esc(reco)}</div></div>{fx}</div>"""
 
 
-def factors_card(exp, fmt):
-    head = f"""<div class="th"><div><p class="tt">Faktor Berpengaruh</p>
-      <p class="ts">Perubahan peluang jika fitur diganti ke nilai umumnya</p></div><span class="circ">{icon("tune")}</span></div>"""
-    if exp is None:
-        return f'<div class="ui">{head}<p class="ts" style="margin-top:12px">Muncul setelah prediksi dibuat.</p></div>'
-    if exp.empty:
-        return (f'<div class="ui">{head}<p class="ts" style="margin-top:12px">Input ini mirip pesanan pada umumnya, '
-                f'tidak ada fitur yang menonjol.</p></div>')
-    vmax = exp["kontribusi"].abs().max()
-    rows = []
-    for _, r in exp.iterrows():
-        up = r["kontribusi"] > 0
-        c = CORAL if up else TEAL
-        w = 100 * abs(r["kontribusi"]) / vmax
-        rows.append(f'<div class="fr" style="grid-template-columns:minmax(0,1fr) 56px"><span class="n">{esc(r["label"])}'
-                    f'<span class="ts" style="display:block;margin-top:2px">input {esc(fmt(r["nilai_input"]))} · '
-                    f'umum {esc(fmt(r["nilai_umum"]))}</span></span><span class="v" style="color:{c}">'
-                    f'{r["kontribusi"]:+.0%}</span><div class="trk" style="grid-column:1 / 3"><div style="width:{w:.0f}%;'
-                    f'background:{c}"></div></div></div>')
-    return (f'<div class="ui">{head}<div class="fl">{"".join(rows)}</div><div class="legend2">'
-            f'<span style="color:{CORAL}">●</span> menaikkan peluang retur &nbsp; <span style="color:{TEAL}">●</span> '
-            f'menurunkan peluang retur</div></div>')
+def mobile_result(p, threshold):
+    level = risk_level(p, threshold)
+    _, tone, _ = RISK[level]
+    return (f'<div class="ui mob"><div class="res" style="padding:14px 16px;display:flex;justify-content:space-between;'
+            f'align-items:center;gap:10px"><span><span class="mono">Peluang retur</span><br><span class="dsp h3">{pct(p)}%</span>'
+            f'</span><span class="tag {tone}">Risiko {level}</span></div><div class="mono mt8">↑ Detail dan faktor ada di atas form</div></div>')
 
 
-def steps_html(steps):
+def steps(items):
+    return '<div class="ui steps">' + "".join(
+        f'<div class="step"><span class="n"><u>{i:02d}</u></span><div><div class="a">{esc(a)}</div>'
+        f'<p class="body mt8" style="margin-top:4px">{esc(b)}</p></div></div>' for i, (a, b) in enumerate(items, 1)) + "</div>"
+
+
+def tags(items):
+    return '<div class="ui" style="display:flex;gap:8px;flex-wrap:wrap">' + "".join(
+        f'<span class="tag {t}">{esc(x)}</span>' for x, t in items) + "</div>"
+
+
+# ------------------------------------------------------------------ kamus
+def kamus_rows(rows):
+    """rows: list of (label, kode, keterangan, rentang)."""
     return '<div class="ui">' + "".join(
-        f'<div class="step"><div class="num">{i}</div><div><div class="a">{esc(a)}</div><div class="b">{esc(b)}</div></div></div>'
-        for i, (a, b) in enumerate(steps, 1)) + "</div>"
+        f'<div class="krow"><div><div class="dsp">{esc(a)}</div><div class="mono">{esc(b)}</div></div>'
+        f'<p class="body">{esc(c)}</p><div class="r"><div class="mono">{esc(d)}</div></div></div>'
+        for a, b, c, d in rows) + "</div>"
 
 
-# ------------------------------------------------------------------ kerangka: brand, footer, kamus
-EXTRA_CSS = f"""
-.brand {{ display:flex; align-items:center; gap:12px; }}
-.brand .lg {{ width:44px; height:44px; border-radius:50%; background:{INK}; color:{LIME}; display:flex;
-             align-items:center; justify-content:center; flex:none; }}
-.brand .lg .ms {{ font-size:22px; }}
-.brand .t1 {{ font-size:16px; font-weight:500; line-height:1.15; color:{INK}; white-space:nowrap; }}
-.brand .t2 {{ font-size:12px; color:{TEXT2}; white-space:nowrap; }}
-
-.foot {{ background:{INK}; color:#fff; border-radius:28px; padding:26px 28px; display:grid; gap:22px;
-        grid-template-columns:minmax(0,1.3fr) minmax(0,2fr); align-items:center; }}
-.foot .h {{ font-size:20px; font-weight:400; }}
-.foot .s {{ font-size:12.5px; color:#B7BAC3; margin-top:6px; line-height:1.5; }}
-.foot .ids {{ display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:10px; }}
-.foot .id {{ background:#1F2024; border-radius:18px; padding:12px 14px; min-width:0; }}
-.foot .id .k {{ font-size:11.5px; color:#9EA2AC; }}
-.foot .id .v {{ font-size:13.5px; margin-top:4px; overflow-wrap:anywhere; }}
-.foot .lk {{ display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }}
-.foot .lk a {{ display:inline-block; height:36px; line-height:36px; padding:0 14px; border-radius:999px; background:{LIME};
-              color:{INK} !important; text-decoration:none !important; font-size:12.5px; }}
-.foot .lk a:hover {{ background:#E8F99A; }}
-.foot .lk a .ms {{ font-size:16px; margin-right:6px; vertical-align:-3px; }}
-
-.kgroup {{ display:flex; align-items:center; gap:12px; flex:1 1 auto; min-width:0; }}
-.th > .pill {{ flex:none; }}
-.kt {{ width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }}
-.kt th {{ text-align:left; font-weight:400; color:{TEXT2}; padding:10px; border-bottom:1px solid {LINE}; }}
-.kt td {{ padding:12px 10px; border-bottom:1px solid {SOFT}; vertical-align:top; line-height:1.5; }}
-.kt tr:last-child td {{ border-bottom:none; }}
-.kt .code {{ font-size:11.5px; color:{TEXT2}; font-family:ui-monospace, monospace; }}
-.drop {{ padding:12px 0; border-bottom:1px solid {SOFT}; }}
-.drop:last-child {{ border-bottom:none; }}
-.drop .code {{ font-family:ui-monospace, monospace; font-size:12.5px; }}
-@media (max-width:1180px) {{ .foot {{ grid-template-columns:minmax(0,1fr); }} }}
-@media (max-width:1180px) and (min-width:681px) {{ .brand .t2 {{ display:none; }} }}
-@media (max-width:680px) {{
-  .foot {{ padding:20px; border-radius:22px; }}
-  .foot .ids {{ grid-template-columns:repeat(2, minmax(0,1fr)); }}
-  .kt thead {{ display:none; }}
-  .kt tr {{ display:block; padding:10px 0; border-bottom:1px solid {SOFT}; }}
-  .kt td {{ display:block; border:none; padding:3px 0; width:auto !important; }}
-}}
-"""
-COMPONENT_CSS += EXTRA_CSS
+def kamus_section(num, title, sub, rows):
+    return f"""<div class="ui sec"><div class="rail"><div class="mono blue">{esc(num)} /</div>
+      <div class="t">{esc(title)}</div><div class="mono s">{esc(sub)}</div></div>{kamus_rows(rows)}</div>"""
 
 
-def brand(title, sub, ic="assignment_return"):
-    return (f'<div class="ui brand"><div class="lg">{icon(ic)}</div><div><div class="t1">{esc(title)}</div>'
-            f'<div class="t2">{esc(sub)}</div></div></div>')
-
-
-def footer(identitas, links):
-    ids = "".join(f'<div class="id"><div class="k">{esc(k)}</div><div class="v">{esc(v)}</div></div>'
-                  for k, v in identitas.items())
-    lk = "".join(f'<a href="{u}" target="_blank" rel="noopener">{icon(i)}{esc(t)}</a>' for i, t, u in links)
-    return (f'<div class="ui foot"><div><div class="h">Capstone Bimbingan Karir Data Science</div>'
-            f'<div class="s">Prediksi pengajuan retur pesanan e-commerce dengan machine learning.</div>'
-            f'<div class="lk">{lk}</div></div><div class="ids">{ids}</div></div>')
-
-
-def section_title(ic, title, sub=None, right=""):
-    sub_html = f'<p class="ts">{esc(sub)}</p>' if sub else ""
-    return (f'<div class="ui th"><div class="kgroup"><span class="circ">{icon(ic)}</span><div><p class="tt">{esc(title)}</p>'
-            f'{sub_html}</div></div>{right}</div>')
-
-
-def kamus_table(rows):
-    """rows: list of (label, code, desc, range)."""
-    trs = "".join(f'<tr><td style="width:28%">{esc(a)}<div class="code">{esc(b)}</div></td><td>{esc(c)}</td>'
-                  f'<td style="width:28%;color:{TEXT2}">{esc(d)}</td></tr>' for a, b, c, d in rows)
-    return (f'<div class="ui"><table class="kt"><thead><tr><th>Fitur</th><th>Keterangan</th><th>Nilai di data latih</th>'
-            f'</tr></thead><tbody>{trs}</tbody></table></div>')
-
-
-def dropped_list(items):
-    tone = {"leak": "p-coral", "": "p-soft"}
-    return '<div class="ui">' + "".join(
-        f'<div class="drop"><span class="pill {tone[t]}"><span class="code">{esc(c)}</span></span>'
-        f'<p class="ts" style="margin-top:8px">{esc(d)}</p></div>' for c, d, t in items) + "</div>"
+# ------------------------------------------------------------------ footer
+def footer(identitas, links, status_lines):
+    ids = "".join(f'<div>{esc(k)} · {esc(v)}</div>' for k, v in identitas.items() if k != "Nama")
+    lk = "".join(f'<div><a href="{u}" target="_blank" rel="noopener">{esc(t)} ↗</a></div>' for _, t, u in links)
+    stt = "".join(f'<div><span class="dot {"" if i == 0 else "blue"}"></span>{esc(s)}</div>' for i, s in enumerate(status_lines))
+    return f"""<div class="ui"><div class="foot4">
+      <div><div class="mono">[ Mahasiswa ]</div><div class="dsp">{esc(identitas['Nama'])}</div>
+        <div class="mono ink">{ids}</div></div>
+      <div><div class="mono">[ Proyek ]</div><div class="dsp">Prediksi retur</div>
+        <div class="mono ink"><div>Capstone BK Data Science</div><div>Dataset 25.000 pesanan</div><div>Target: return_requested</div></div></div>
+      <div><div class="mono">[ Tautan ]</div><div class="mono ink mt12">{lk}</div></div>
+      <div><div class="mono">[ Status ]</div><div class="mono ink mt12">{stt}</div></div></div>
+      <div class="wordmark" aria-hidden="true">RETUR</div>
+      <div class="legal"><span class="mono">© 2026 {esc(identitas['Nama'])} · {esc(identitas.get('Kode BK', ''))}</span>
+      <span class="mono">{esc(identitas.get('Prodi', ''))} · Fakultas {esc(identitas.get('Fakultas', ''))}</span></div></div>"""
