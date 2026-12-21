@@ -157,10 +157,11 @@ COMPONENT_CSS = """
        line-height:.9; letter-spacing:-0.02em; margin-top:28px; white-space:nowrap; }
 .big small { font-size:.32em; margin-left:.25em; letter-spacing:0; }
 .card .body { margin-top:12px; }
-.cm { display:grid; grid-template-columns:58px 1fr 1fr; gap:6px; margin-top:18px; align-items:center; }
+.cm { display:grid; grid-template-columns:58px 1fr 1fr; grid-template-rows:auto 1fr 1fr; gap:6px; margin-top:20px; flex:1 1 auto; min-height:0; }
+.cm .h.row { align-self:center; }
 .cm .h { font-family:'JetBrains Mono', monospace; font-size:10px; text-transform:uppercase; letter-spacing:.05em;
          color:var(--t2); padding:2px 0; }
-.cm .c { background:#fff; padding:12px; }
+.cm .c { background:var(--panel); padding:14px; display:flex; flex-direction:column; justify-content:flex-end; min-height:84px; }
 .cm .c.on { background:var(--blue); color:#fff; }
 .cm .c.on .mono { color:#DCE2FF; }
 .cm .c .v { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:800; font-size:24px; line-height:1; }
@@ -443,10 +444,10 @@ def dashboard(meta, comp, imp, labels, links):
     c2 = f"""<div class="card" style="background:#fff"><div class="mono">Confusion matrix</div>
       <div class="dsp h3 mt16">{tp:,} retur tertangkap, {fn:,} terlewat.</div>
       <div class="cm"><span></span><span class="h">Prediksi tidak</span><span class="h">Prediksi retur</span>
-        <span class="h">Aktual tidak</span>
+        <span class="h row">Aktual tidak</span>
         <div class="c"><div class="v">{tn:,}</div><div class="mono">Benar tidak retur</div></div>
         <div class="c"><div class="v">{fp:,}</div><div class="mono">Alarm palsu</div></div>
-        <span class="h">Aktual retur</span>
+        <span class="h row">Aktual retur</span>
         <div class="c"><div class="v">{fn:,}</div><div class="mono">Terlewat</div></div>
         <div class="c on"><div class="v">{tp:,}</div><div class="mono">Tertangkap</div></div></div></div>"""
     c3 = f"""<div class="card"><div class="mono">Precision · tebakan yang tepat</div><div class="art hatch">{rings}</div>
