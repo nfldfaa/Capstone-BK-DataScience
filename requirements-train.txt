@@ -1,0 +1,10 @@
+# Dependensi untuk menjalankan notebook / capstone_retur.py (training)
+# Versi scikit-learn dan imbalanced-learn disamakan dengan model di folder model/
+scikit-learn==1.10.0
+imbalanced-learn==0.14.2
+pandas>=2.2
+numpy>=1.26
+scipy
+matplotlib
+seaborn
+joblib
