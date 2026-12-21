@@ -45,7 +45,13 @@ def display(obj):
 # Fakultas : Teknologi Cerdas<br>
 # Kode BK : BK-DS-07
 # 
-# **Dataset:** `BK_DS_Ecommerce_Return.csv` (25.000 baris, 27 kolom) · **Target:** `return_requested` (1 = pesanan diajukan retur, 0 = tidak)
+# **Dataset:** `BK_DS_Ecommerce_Return.csv` (25.000 baris, 27 kolom), sumber [Kaggle](https://www.kaggle.com/datasets/muhaldo/bk-ds-ecommerce-return) · **Target:** `return_requested` (1 = pesanan diajukan retur, 0 = tidak)
+# 
+# | Luaran | Link |
+# |---|---|
+# | Aplikasi Streamlit | https://capstone-bk-ds-retur.streamlit.app |
+# | Repositori GitHub | https://github.com/nfldfaa/Capstone-BK-DataScience |
+# | Video YouTube | _menyusul_ |
 # 
 # ### Latar belakang bisnis
 # Retur menimbulkan biaya pengiriman balik, penanganan ulang barang, dan beban layanan pelanggan. Jika pesanan yang berpotensi diretur bisa dikenali lebih awal, perusahaan dapat memberi perhatian khusus (konfirmasi pesanan, pengecekan kualitas, follow-up layanan) sebelum retur terjadi.
@@ -66,8 +72,7 @@ def display(obj):
 # | Ensemble Voting | VotingClassifier (Logistic Regression + KNN + Decision Tree, *soft voting*) | Menggabungkan tiga model konvensional dengan cara belajar yang berbeda (linear, berbasis jarak, berbasis aturan) sehingga kesalahan satu model bisa ditutup model lain. |
 # 
 # > Notebook ini dapat dijalankan dari atas ke bawah di Google Colab (**Runtime → Run all**). Dataset dibaca otomatis dari repositori GitHub.
-# >
-# > [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nfldfaa/Capstone-BK-DataScience/blob/main/Capstone_BK_DS_Prediksi_Retur.ipynb) · Repositori: [github.com/nfldfaa/Capstone-BK-DataScience](https://github.com/nfldfaa/Capstone-BK-DataScience)
+# 
 
 # ## 0. Persiapan
 

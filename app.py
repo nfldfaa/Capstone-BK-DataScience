@@ -17,6 +17,15 @@ BASE = Path(__file__).parent
 MODEL_PATH = BASE / "model" / "model_retur.joblib"
 META_PATH = BASE / "model" / "metadata.json"
 REPO_URL = "https://github.com/nfldfaa/Capstone-BK-DataScience"
+COLAB_URL = "https://colab.research.google.com/github/nfldfaa/Capstone-BK-DataScience/blob/main/Capstone_BK_DS_Prediksi_Retur.ipynb"
+KAGGLE_URL = "https://www.kaggle.com/datasets/muhaldo/bk-ds-ecommerce-return"
+IDENTITAS = {
+    "Nama": "Daffa Naufal Athallah",
+    "NIM": "A12.2023.07078",
+    "Prodi": "Sistem Informasi",
+    "Fakultas": "Teknologi Cerdas",
+    "Kode BK": "BK-DS-07",
+}
 
 st.set_page_config(page_title="Prediksi Retur Pesanan", page_icon="📦", layout="wide")
 
@@ -175,6 +184,9 @@ def explain(row: pd.DataFrame, p_base: float) -> pd.DataFrame:
 
 # ----------------------------------------------------------------- sidebar
 with st.sidebar:
+    st.markdown("### 👤 Identitas")
+    st.markdown("\n".join(f"- **{k}:** {v}" for k, v in IDENTITAS.items()))
+    st.markdown("---")
     st.markdown("### 📦 Tentang aplikasi")
     st.write("Memprediksi apakah sebuah pesanan e-commerce berpotensi **diajukan retur** oleh pelanggan, "
              "agar tim operasional bisa bertindak lebih awal.")
@@ -189,10 +201,11 @@ with st.sidebar:
     c2.metric("Accuracy", f"{m['Accuracy']:.3f}")
     st.caption(f"Dievaluasi pada {meta['n_test']:,} pesanan data uji. Ambang klasifikasi {THRESHOLD:.0%}.")
     st.markdown("---")
-    st.caption(f"Capstone Bimbingan Karir Data Science · [Kode sumber]({REPO_URL})")
+    st.markdown("### 🔗 Tautan")
+    st.markdown(f"- [Notebook Google Colab]({COLAB_URL})\n- [Repositori GitHub]({REPO_URL})\n- [Dataset Kaggle]({KAGGLE_URL})")
 
 st.title("Prediksi Pengajuan Retur Pesanan")
-st.caption("Capstone Project Bimbingan Karir Data Science · dataset BK_DS_Ecommerce_Return")
+st.caption(f"Capstone Project Bimbingan Karir Data Science · {IDENTITAS['Nama']} ({IDENTITAS['NIM']}) · {IDENTITAS['Kode BK']}")
 
 tab_pred, tab_batch, tab_insight, tab_dict = st.tabs(
     ["🔮 Prediksi pesanan", "📄 Prediksi massal (CSV)", "📊 Wawasan model", "📘 Kamus fitur"])

@@ -1,56 +1,93 @@
-# Prediksi Pengajuan Retur Pesanan E-Commerce
+# Capstone Project Bimbingan Karir Data Science
+## Prediksi Pengajuan Retur Pesanan E-Commerce
 
-Capstone Project Bimbingan Karir Data Science 2026/2027.
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nfldfaa/Capstone-BK-DataScience/blob/main/Capstone_BK_DS_Prediksi_Retur.ipynb)
-Membangun model klasifikasi untuk memprediksi apakah sebuah pesanan e-commerce akan **diajukan retur** (`return_requested`), membandingkan 9 model (3 kategori × 3 skenario), lalu men-deploy model terbaik ke Streamlit Cloud.
-
-## Isi repositori
-
-| File / folder | Keterangan |
+| | |
 |---|---|
-| `Capstone_BK_DS_Prediksi_Retur.ipynb` | Notebook lengkap: EDA, Direct Modeling, Preprocessing, Tuning, perbandingan 9 model, feature importance, penyimpanan model |
-| `capstone_retur.py` | Versi skrip Python dari notebook (isi dan hasil sama), bisa dijalankan langsung dengan `python capstone_retur.py` |
-| `app.py` | Aplikasi Streamlit (form prediksi, prediksi massal CSV, wawasan model, kamus fitur) |
-| `retur_utils.py` | Fungsi pembersihan data dan transformer kustom, dipakai bersama oleh notebook dan aplikasi |
-| `model/model_retur.joblib` | Pipeline model terbaik (preprocessing + model) |
-| `model/metadata.json` | Metrik, parameter, feature importance, dan pilihan nilai input |
-| `data/BK_DS_Ecommerce_Return.csv` | Dataset (25.000 baris, 27 kolom) |
-| `docs/naskah_video.md` | Kerangka naskah video presentasi |
-| `requirements-train.txt` | Dependensi untuk menjalankan notebook atau `capstone_retur.py` |
-| `requirements.txt` | Dependensi untuk Streamlit Cloud (versi disamakan dengan lingkungan training) |
+| **Nama** | Daffa Naufal Athallah |
+| **NIM** | A12.2023.07078 |
+| **Prodi** | Sistem Informasi |
+| **Fakultas** | Teknologi Cerdas |
+| **Kode BK** | BK-DS-07 |
 
-## Skenario eksperimen
+## Link Luaran Proyek
 
-| Kategori model | Model |
+| Luaran | Link |
+|---|---|
+| Aplikasi Streamlit | https://capstone-bk-ds-retur.streamlit.app |
+| Notebook Google Colab | [Buka di Colab](https://colab.research.google.com/github/nfldfaa/Capstone-BK-DataScience/blob/main/Capstone_BK_DS_Prediksi_Retur.ipynb) |
+| Video Presentasi YouTube | _menyusul_ |
+
+## Dataset
+
+- **Sumber:** [Kaggle - BK DS Ecommerce Return](https://www.kaggle.com/datasets/muhaldo/bk-ds-ecommerce-return)
+- **File:** `data/BK_DS_Ecommerce_Return.csv` (25.000 baris, 27 kolom)
+- **Target:** `return_requested` (1 = pesanan diajukan retur, 0 = tidak diajukan retur)
+
+## Alur Pengerjaan
+
+| No | Tahap | Isi | Lokasi |
+|---|---|---|---|
+| 1 | EDA | 5 baris pertama, `info()`, `describe()`; persentase missing value; audit kualitas data (duplikat, inkonsistensi kategori, nilai tidak wajar, format salah, data leakage); distribusi target; heatmap korelasi | Notebook bagian 1 |
+| 2 | Direct Modeling | Semua kolom sebagai fitur, konversi minimal (imputasi + ordinal encoding), split stratified 80:20 `random_state=42`, 3 model, metrik + confusion matrix | Notebook bagian 2 |
+| 3 | Modeling dengan Preprocessing | Pembersihan data, hapus duplikat, buang fitur leakage/tidak relevan, imputasi, IQR clipping, scaling, One-Hot Encoding, SMOTE (hanya data latih), semua di dalam `Pipeline` | Notebook bagian 3, `retur_utils.py` |
+| 4 | Hyperparameter Tuning | `RandomizedSearchCV` + `StratifiedKFold(5)` dengan scoring F1 | Notebook bagian 4 |
+| 5 | Perbandingan dan Analisis | Tabel 9 model, pengaruh preprocessing dan tuning, model terbaik, feature importance | Notebook bagian 5 |
+| 6 | Deployment | Model + Pipeline disimpan ke `.joblib`, aplikasi Streamlit, deploy ke Streamlit Cloud | Notebook bagian 6, `app.py`, `model/` |
+
+**Model yang dipakai (3 kategori):**
+
+| Kategori | Model |
 |---|---|
 | Konvensional | Logistic Regression |
-| Ensemble bagging | Random Forest |
-| Ensemble voting | VotingClassifier (Logistic Regression + KNN + Decision Tree, soft voting) |
+| Ensemble Bagging | Random Forest |
+| Ensemble Voting | VotingClassifier (Logistic Regression + KNN + Decision Tree, soft voting) |
 
-1. **Direct**: semua kolom dipakai, hanya konversi minimal (imputasi + ordinal encoding).
-2. **Preprocessing**: pembersihan placeholder dan kategori, parsing format, nilai tidak wajar menjadi NaN, hapus duplikat, buang fitur leakage (`return_reason`) dan fitur tidak relevan, imputasi, IQR clipping, scaling, One-Hot Encoding, SMOTE. Semua langkah yang mempelajari data ada di dalam `Pipeline`.
-3. **Tuning**: `RandomizedSearchCV` + `StratifiedKFold(5)` dengan metrik F1.
+## Hasil 9 Model
 
-## Hasil
+| Skenario | Model | Accuracy | Precision | Recall | F1-score |
+|---|---|---|---|---|---|
+| Direct | Logistic Regression | 0,9132 | 0,8849 | 0,7504 | 0,8121 |
+| Direct | Random Forest | 0,9636 | 0,9619 | 0,8896 | 0,9244 |
+| Direct | Voting (LR+KNN+DT) | 0,9010 | 0,9304 | 0,6528 | 0,7673 |
+| Preprocessing | Logistic Regression | 0,8239 | 0,6129 | 0,8017 | 0,6947 |
+| Preprocessing | Random Forest | 0,8580 | 0,7607 | 0,6305 | 0,6895 |
+| Preprocessing | Voting (LR+KNN+DT) | 0,8124 | 0,6055 | 0,7161 | 0,6561 |
+| Tuning | Logistic Regression | 0,8233 | 0,6123 | 0,7996 | 0,6935 |
+| **Tuning** | **Random Forest** | **0,8554** | **0,7091** | **0,7150** | **0,7121** |
+| Tuning | Voting (LR+KNN+DT) | 0,8343 | 0,6403 | 0,7693 | 0,6989 |
 
-Model terbaik: **Random Forest hasil tuning** dengan F1-score 0,712, precision 0,709, recall 0,715, dan accuracy 0,855 pada data uji. Faktor paling berpengaruh: jumlah kontak ke layanan dukungan, kenaikan nilai pesanan, skor survei kepuasan, dan rating pelanggan.
+- Skor Direct tinggi karena data leakage (`return_reason`) dan duplikat, sehingga tidak dipakai.
+- **Model terbaik: Random Forest hasil tuning** (F1 0,712), dipilih karena F1 tertinggi dengan precision dan recall paling seimbang.
+- Faktor paling berpengaruh: jumlah kontak ke layanan dukungan, kenaikan nilai pesanan, skor survei kepuasan, dan rating pelanggan.
 
-## Menjalankan
+## Struktur File
 
-**Notebook (Google Colab):** buka notebook lewat Colab lalu pilih *Runtime → Run all*. Dataset dibaca otomatis dari repositori ini.
-
-**Notebook atau skrip di komputer / GitHub Codespaces:**
-```bash
-pip install -r requirements-train.txt
-jupyter notebook Capstone_BK_DS_Prediksi_Retur.ipynb   # versi notebook
-python capstone_retur.py                                # versi skrip, grafik tersimpan di outputs/figures/
+```
+├── Capstone_BK_DS_Prediksi_Retur.ipynb   # Notebook lengkap (EDA sampai penyimpanan model)
+├── capstone_retur.py                     # Versi skrip Python dari notebook
+├── retur_utils.py                        # Fungsi pembersihan data, dipakai notebook dan aplikasi
+├── app.py                                # Aplikasi Streamlit
+├── data/
+│   └── BK_DS_Ecommerce_Return.csv        # Dataset
+├── model/
+│   ├── model_retur.joblib                # Pipeline model terbaik
+│   └── metadata.json                     # Metrik, feature importance, pilihan input form
+├── requirements.txt                      # Dependensi Streamlit Cloud
+└── requirements-train.txt                # Dependensi untuk menjalankan notebook/skrip
 ```
 
-**Aplikasi lokal:**
+## Cara Menjalankan
+
+**Notebook:** buka link Colab di atas, lalu pilih *Runtime → Run all*. Dataset dibaca otomatis dari repositori ini.
+
+**Skrip Python:**
+```bash
+pip install -r requirements-train.txt
+python capstone_retur.py
+```
+
+**Aplikasi Streamlit lokal:**
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
-
-> Model `.joblib` harus dimuat dengan versi scikit-learn dan imbalanced-learn yang sama seperti saat training. Jika notebook dijalankan ulang di Colab dan model baru diunggah, unggah juga `requirements.txt` yang dihasilkan notebook.
