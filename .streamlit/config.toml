@@ -1,6 +1,16 @@
 [theme]
 base = "light"
-primaryColor = "#E07A5F"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F6F3EE"
-textColor = "#2B2D42"
+primaryColor = "#E8875C"
+backgroundColor = "#F3EFE8"
+secondaryBackgroundColor = "#F7F4EF"
+textColor = "#1E2B27"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+baseRadius = "12px"
+borderColor = "#E6E0D6"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#1F2B27"
+secondaryBackgroundColor = "#2E3E38"
+textColor = "#E9EDEA"
+borderColor = "#2E3E38"
