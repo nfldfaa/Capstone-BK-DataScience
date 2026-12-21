@@ -51,17 +51,24 @@ def display(obj):
 
 # ### Tautan
 # 
-# - **Dataset (Kaggle)** : [BK DS Ecommerce Return](https://www.kaggle.com/datasets/muhaldo/bk-ds-ecommerce-return)
-# - **Aplikasi Streamlit** : [capstone-bk-ds-retur.streamlit.app](https://capstone-bk-ds-retur.streamlit.app)
-# - **Repositori GitHub** : [nfldfaa/Capstone-BK-DataScience](https://github.com/nfldfaa/Capstone-BK-DataScience)
-# - **Video YouTube** : menyusul
+# 1. **[Dataset Kaggle](https://www.kaggle.com/datasets/muhaldo/bk-ds-ecommerce-return)**<br>
+#    Sumber asli dataset `BK_DS_Ecommerce_Return.csv` yang dipakai di notebook ini.
+# 
+# 2. **[Aplikasi Streamlit](https://capstone-bk-ds-retur.streamlit.app)**<br>
+#    Aplikasi web hasil deployment model terbaik. Pengguna mengisi data pesanan, lalu aplikasi menampilkan peluang retur, tingkat risiko, dan fitur yang paling memengaruhi prediksi.
+# 
+# 3. **[Repositori GitHub](https://github.com/nfldfaa/Capstone-BK-DataScience)**<br>
+#    Berisi seluruh kode proyek: notebook ini, aplikasi Streamlit (`app.py`), model tersimpan (`model/`), dataset, dan `requirements.txt`. Repositori ini juga menjadi sumber deployment Streamlit Cloud.
+# 
+# 4. **Video YouTube** (menyusul)<br>
+#    Video presentasi yang menjelaskan EDA, preprocessing, evaluasi 9 model, dan demo aplikasi Streamlit.
 
 # ### Latar Belakang
 # 
 # Retur menimbulkan biaya pengiriman balik, penanganan ulang barang, dan beban layanan pelanggan. Proyek ini membangun model untuk memprediksi apakah sebuah pesanan akan **diajukan retur**, agar perusahaan dapat bertindak lebih awal.
 # 
-# - **Dataset** : `BK_DS_Ecommerce_Return.csv`, 25.000 baris, 27 kolom
-# - **Target** : `return_requested` (1 = diajukan retur, 0 = tidak)
+# - **Dataset** : `BK_DS_Ecommerce_Return.csv` berisi 25.000 pesanan dengan 27 kolom, mencakup data pelanggan, produk, pembayaran, pengiriman, dan interaksi dengan layanan dukungan.
+# - **Target** : `return_requested`, yaitu label yang akan diprediksi. Nilai **1** berarti pelanggan mengajukan retur, nilai **0** berarti tidak mengajukan retur.
 
 # ### Alur Notebook
 # 
