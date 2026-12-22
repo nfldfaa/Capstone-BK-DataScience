@@ -193,6 +193,13 @@ div.st-key-stick { gap:20px; }
 @media (min-width:1181px) {
   STICK > [data-testid="stColumn"]:has(.st-key-stick) { position:sticky; top:84px; align-self:flex-start; }
 }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    div.st-key-cta { animation:rv-in linear both; animation-timeline:view(); animation-range:entry 0% cover 30%; }
+  }
+}
+div.st-key-cta button { transition:background-color .3s ease, color .3s ease, translate .35s cubic-bezier(.2,.7,.2,1); }
+div.st-key-cta button:hover { translate:0 -1px; }
 @media (min-width:1800px) {
   div.st-key-topbar [role="radiogroup"] label p, div.st-key-tright [data-testid="stPopover"] button p { font-size:13.5px; }
   .stApp label p, .stApp [data-testid="stWidgetLabel"] p { font-size:12.5px; }

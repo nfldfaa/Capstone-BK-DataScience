@@ -283,9 +283,7 @@ COMPONENT_CSS = """
 
 DASH_CSS = """
 /* --- Dashboard sebagai landing page: ruang lebih lega, hanya berlaku di dalam .dash --- */
-.dash .sgap { height:144px; }
-.dash > .bleed:first-child { margin-top:-16px; }
-.dash .hero { min-height:clamp(620px, calc(100vh - 150px), 880px); }
+.dash > .s-top { margin-top:-16px; }
 .dash .hero-l .hm { margin:auto 0; padding:48px 0 8px 0; }
 .dash .hero-r .mid { margin-top:auto; }
 .dash .hero-l { padding:64px var(--pad) 48px var(--pad); }
@@ -307,7 +305,7 @@ DASH_CSS = """
 .dash .rail { padding-top:24px; }
 .dash .intro { padding:48px 48px 52px 48px; }
 .dash .intro .dsp { margin-top:36px; }
-.dash .intro .foot { margin-top:88px; }
+.dash .intro .foot { margin-top:56px; }
 .dash .rows { margin-top:16px; }
 .dash .mrow { padding:36px 36px; gap:40px; border-top:2px solid #fff; }
 .dash .mrow .dsp { font-size:24px; }
@@ -330,7 +328,9 @@ DASH_CSS = """
 .dash .insight { padding:40px 40px 44px 40px; }
 """
 DASH_TAB = """
-  .dash .sgap { height:104px; }
+  .dash .scr { min-height:0; padding:64px 0; }
+  .dash .scr.s-top, .dash .scr.s-dark { padding:0; }
+  .dash .s-top .hero { min-height:0; }
   .dash .hero { min-height:0; }
   .dash .hero-r .mid { padding:16px 32px 36px 32px; }
   .dash .hero-r .bar { padding:20px 32px; }
@@ -343,7 +343,8 @@ DASH_TAB = """
   .dash .fxgrid { gap:36px; }
 """
 DASH_MOB = """
-  .dash .sgap { height:72px; }
+  .dash .scr { padding:44px 0; }
+  .dash .scr.s-top, .dash .scr.s-dark { padding:0; }
   .dash .hero-l { padding:36px var(--pad) 32px var(--pad); }
   .dash .hero-l .hm { padding:32px 0 0 0; }
   .dash .hero-l .lead { margin-top:28px; font-size:16px; }
@@ -366,6 +367,58 @@ DASH_MOB = """
   .dash .insight { padding:24px 20px; }
 """
 
+MOTION_CSS = """
+/* --- Dashboard: tiap bagian setinggi satu layar --- */
+.dash .scr { min-height:calc(100vh - 72px); display:flex; flex-direction:column; justify-content:center; padding:56px 0; }
+.dash .scr.s-top { padding:0; justify-content:flex-start; }
+.dash .s-top .hero { flex:1 1 auto; min-height:520px; }
+.dash .scr.s-dark { padding:0; }
+.dash .s-dark .darksec { flex:1 1 auto; display:flex; flex-direction:column; justify-content:center; }
+.dash .sgap { height:24px; }
+
+/* --- transisi halus --- */
+.dash .btn, .dash .btn-line, .dash .mrow, .dash .card, .sfoot a { transition:background-color .3s ease, color .3s ease,
+  border-color .3s ease, translate .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease; }
+.dash .mrow:hover { background:#fff; }
+.dash .mrow.best:hover { background:#FAFBFF; }
+.dash .card:hover { translate:0 -4px; box-shadow:0 18px 36px rgba(26,26,26,.07); }
+.dash .btn:hover { translate:0 -1px; }
+html { scroll-behavior:smooth; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* hero: muncul berurutan saat halaman dibuka */
+  @keyframes rt-up { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:none; } }
+  @keyframes rt-left { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:none; } }
+  @keyframes rt-fade { from { opacity:0; } to { opacity:1; } }
+  @keyframes rt-grow { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  .dash .hero-l .eb { animation:rt-up .7s cubic-bezier(.2,.7,.2,1) both; }
+  .dash .hero-l .hm .ln { animation:rt-up .8s cubic-bezier(.2,.7,.2,1) both; }
+  .dash .hero-l .hm .ln:nth-child(1) { animation-delay:.08s; }
+  .dash .hero-l .hm .ln:nth-child(2) { animation-delay:.18s; }
+  .dash .hero-l .hm .ln:nth-child(3) { animation-delay:.28s; }
+  .dash .hero-l .lead { animation:rt-up .8s .4s cubic-bezier(.2,.7,.2,1) both; }
+  .dash .hero-l .cta { animation:rt-up .8s .52s cubic-bezier(.2,.7,.2,1) both; }
+  .dash .hero-r .grid-bg { animation:rt-fade 1.2s ease both; }
+  .dash .ticket { animation:rt-left .9s .3s cubic-bezier(.2,.7,.2,1) both; }
+  .dash .ticket .ln i { transform-origin:left; animation:rt-grow 1.1s .9s cubic-bezier(.2,.7,.2,1) both; }
+  .dash .hero-r .mid { animation:rt-up .9s .45s cubic-bezier(.2,.7,.2,1) both; }
+  .dash .hero-r .bar { animation:rt-fade .9s .7s ease both; }
+  .dash .kpi { animation:rt-up .8s cubic-bezier(.2,.7,.2,1) both; animation-delay:calc(.6s + var(--i, 0) * .08s); }
+}
+
+/* bagian di bawah hero: muncul mengikuti scroll (browser yang mendukung scroll-driven animation) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes rv-in { from { opacity:0; transform:translateY(56px); } to { opacity:1; transform:none; } }
+    @keyframes rv-bar { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+    .dash .scr:not(.s-top) .rv { animation:rv-in linear both; animation-timeline:view();
+      animation-range:entry calc(var(--i, 0) * 6%) cover calc(28% + var(--i, 0) * 6%); }
+    .dash .scr:not(.s-top) .trk i, .dash .trk2 i, .dash .gt i { transform-origin:left; animation:rv-bar linear both;
+      animation-timeline:view(); animation-range:entry 20% cover 45%; }
+  }
+}
+"""
+
 WIDE_CSS = """
 /* --- layar lebar (monitor besar): huruf ikut membesar agar tetap terbaca dan proporsional --- */
 @media (min-width: 1800px) {
@@ -374,7 +427,6 @@ WIDE_CSS = """
   .body { font-size:15.5px; }
   .lead { font-size:20px; }
   .dash .hero-l .lead { font-size:21px; }
-  .dash .hero { min-height:clamp(700px, calc(100vh - 160px), 980px); }
   .h2 { font-size:clamp(30px, 3.3vw, 84px); }
   .h3 { font-size:clamp(22px, 1.9vw, 40px); }
   .big { font-size:clamp(48px, 4.6vw, 112px); }
@@ -467,6 +519,7 @@ MOBILE_RULES = """
   .mob { display:block; }
 """
 COMPONENT_CSS += DASH_CSS
+COMPONENT_CSS += MOTION_CSS
 COMPONENT_CSS += WIDE_CSS
 COMPONENT_CSS += ("@media (max-width: 1180px) {" + TABLET_RULES + DASH_TAB + "}\n"
                   "@media (max-width: 680px) {" + MOBILE_RULES + DASH_MOB + "}\n")
@@ -531,9 +584,9 @@ def intro(num, rail_title, rail_sub, eyebrow, title, lead=None, meta_lines=None,
         rn = f'<div class="mono">{esc(right_note)}</div>' if right_note else ""
         foot = f'<div class="foot"><div class="mono meta">{ml}</div>{rn}</div>'
     sub = f'<div class="mono s">{esc(rail_sub)}</div>' if rail_sub else ""
-    return f"""<div class="ui sec"><div class="rail"><div class="mono blue">{esc(num)} /</div>
+    return f"""<div class="ui sec"><div class="rail rv"><div class="mono blue">{esc(num)} /</div>
       <div class="t">{esc(rail_title)}</div>{sub}</div>
-      <div class="panel cut intro"><div class="mono">[ {esc(eyebrow)} ]</div>
+      <div class="panel cut intro rv"><div class="mono">[ {esc(eyebrow)} ]</div>
       <div class="dsp h2" role="heading" aria-level="2">{hl(title)}</div>{lead_html}{foot}</div></div>"""
 
 
@@ -616,7 +669,7 @@ def dashboard(meta, comp, imp, labels, links, groups=None):
     # --- strip KPI
     kp = [("F1-score", m["F1-score"], "Metrik utama"), ("Precision", m["Precision"], "Prediksi retur yang benar"),
           ("Recall", m["Recall"], "Retur yang dikenali"), ("Accuracy", m["Accuracy"], f"{meta['n_test']:,} data uji")]
-    kpis = "".join(f'<div class="kpi"><span class="n">{i:02d}</span><div class="r"><div class="v">{pct(v)}%</div>'
+    kpis = "".join(f'<div class="kpi rv" style="--i:{i - 1}"><span class="n">{i:02d}</span><div class="r"><div class="v">{pct(v)}%</div>'
                    f'<div class="mono">{esc(a)} · {esc(b)}</div></div></div>' for i, (a, v, b) in enumerate(kp, 1))
     kpis = f'<div class="ui kpis">{kpis}</div>'
 
@@ -641,13 +694,13 @@ def dashboard(meta, comp, imp, labels, links, groups=None):
                          f'<div class="trk"><i style="width:{v * 100:.0f}%;background:{col}"></i></div></div>')
         t = sub.loc[best_sc]
         right = ('<span class="tag blue">Terpilih</span>' if is_best else '<span class="tag line">Pembanding</span>')
-        rows.append(f"""<div class="mrow {'best' if is_best else ''}"><div><div class="dsp">{i:02d} {esc(mdl.split(' (')[0])}</div>
+        rows.append(f"""<div class="mrow rv {'best' if is_best else ''}" style="--i:{i - 1}"><div><div class="dsp">{i:02d} {esc(mdl.split(' (')[0])}</div>
           <p class="body mt8">{esc(desc[mdl])}</p></div><div class="sc">{''.join(cells)}</div>
           <div class="m3">{right}<span class="mono">P {t['Precision']:.2f} · R {t['Recall']:.2f} · Acc {t['Accuracy']:.2f}</span></div></div>""")
     note = ('<div class="note"><span class="tag line">Catatan</span><p class="body">Skor Direct tampak tinggi karena masih '
             'memakai <b>return_reason</b> (data leakage: alasan retur baru ada setelah retur diajukan) dan data uji '
             'berisi duplikat data latih. Karena itu skenario Direct tidak dipakai.</p></div>')
-    sec1 += f'<div class="ui rows">{"".join(rows)}</div><div class="ui">{note}</div>'
+    sec1 += f'<div class="ui rows">{"".join(rows)}</div><div class="ui rv" style="--i:3">{note}</div>'
 
     # --- 02 evaluasi: 3 kartu
     sec2 = intro("02", "Evaluasi", "Data uji", "Seberapa bisa diandalkan?",
@@ -663,9 +716,9 @@ def dashboard(meta, comp, imp, labels, links, groups=None):
     rings = ('<svg width="150" height="150" viewBox="0 0 100 100" aria-hidden="true">' +
              "".join(f'<circle cx="50" cy="50" r="{rr}" fill="none" stroke="{INK}" stroke-width="1" stroke-dasharray="2 2"/>'
                      for rr in (44, 34, 24)) + f'<circle cx="50" cy="50" r="12" fill="{BLUE}"/></svg>')
-    c1 = f"""<div class="card"><div class="mono">Recall · retur tertangkap</div><div class="art hatch">{donut}</div>
+    c1 = f"""<div class="card rv" style="--i:0"><div class="mono">Recall · retur tertangkap</div><div class="art hatch">{donut}</div>
       <div class="big">{pct(r)}<small>%</small></div><p class="body">{tp:,} dari {tp + fn:,} pesanan retur dikenali model.</p></div>"""
-    c2 = f"""<div class="card" style="background:#fff"><div class="mono">Confusion matrix</div>
+    c2 = f"""<div class="card rv" style="background:#fff;--i:1"><div class="mono">Confusion matrix</div>
       <div class="dsp h3 mt16">{tp:,} retur tertangkap, {fn:,} terlewat.</div>
       <div class="cm"><span></span><span class="h">Prediksi tidak</span><span class="h">Prediksi retur</span>
         <span class="h row">Aktual tidak</span>
@@ -674,7 +727,7 @@ def dashboard(meta, comp, imp, labels, links, groups=None):
         <span class="h row">Aktual retur</span>
         <div class="c"><div class="v">{fn:,}</div><div class="mono">Terlewat</div></div>
         <div class="c on"><div class="v">{tp:,}</div><div class="mono">Tertangkap</div></div></div></div>"""
-    c3 = f"""<div class="card"><div class="mono">Precision · tebakan yang tepat</div><div class="art hatch">{rings}</div>
+    c3 = f"""<div class="card rv" style="--i:2"><div class="mono">Precision · tebakan yang tepat</div><div class="art hatch">{rings}</div>
       <div class="big">{pct(p)}<small>%</small></div><p class="body">Dari {tp + fp:,} pesanan yang ditandai retur, {tp:,} memang diretur.</p></div>"""
     sec2 += f'<div class="ui cards">{c1}{c2}{c3}</div>'
 
@@ -686,7 +739,7 @@ def dashboard(meta, comp, imp, labels, links, groups=None):
     for i, row in top.iterrows():
         w = max(1.0, 100 * max(row["penurunan_F1"], 0) / vmax)
         on = i == 0
-        rows.append(f"""<div class="fr2"><div class="lab"><div class="dsp"><u>{i + 1:02d}</u>{esc(labels.get(row['fitur'], row['fitur']))}</div>
+        rows.append(f"""<div class="fr2 rv" style="--i:{i}"><div class="lab"><div class="dsp"><u>{i + 1:02d}</u>{esc(labels.get(row['fitur'], row['fitur']))}</div>
           <div class="mono s">{esc(row['fitur'])}</div></div>
           <div class="trk2"><i class="{'on' if on else ''}" style="width:calc((100% - 64px) * {w / 100:.4f})"></i>
           <span class="mono val" style="{'color:#C9D2FF' if on else ''}">{row['penurunan_F1']:.3f}</span></div></div>""")
@@ -702,7 +755,7 @@ def dashboard(meta, comp, imp, labels, links, groups=None):
         f'<div class="gt"><i style="width:{100 * v / gmax:.1f}%;{"background:var(--blue)" if i == 0 else ""}"></i></div></div>'
         for i, (t, v) in enumerate(shares))
     ratio = first["penurunan_F1"] / max(top.iloc[1]["penurunan_F1"], 1e-9)
-    insight = f"""<div class="insight"><div class="mono">[ Cara membaca ]</div>
+    insight = f"""<div class="insight rv"><div class="mono">[ Cara membaca ]</div>
       <div class="dsp h3 mt16">Satu fitur <mark>mendominasi</mark>.</div>
       <p class="body mt16" style="color:#BDBDBD">Setiap fitur diacak satu per satu, lalu dilihat seberapa jauh F1 turun.
       Saat <b style="color:#fff">{esc(labels.get(first['fitur'], first['fitur']).lower())}</b> diacak, F1 turun
@@ -714,13 +767,14 @@ def dashboard(meta, comp, imp, labels, links, groups=None):
       <div class="mono mt24">Porsi pengaruh per kelompok fitur</div><div class="grs">{grows}</div>
       <div class="reco dk"><div class="mono" style="color:#fff">Artinya</div><div class="mt8">Pelanggan yang sering menghubungi
       layanan dukungan dan memberi skor kepuasan rendah perlu dipantau lebih dulu.</div></div></div>"""
-    dark = f"""<div class="ui darksec"><div class="top"><div class="dsp h2" role="heading" aria-level="2">Apa yang memicu retur?</div>
+    dark = f"""<div class="ui darksec"><div class="top rv"><div class="dsp h2" role="heading" aria-level="2">Apa yang memicu retur?</div>
       <span class="mono">Permutation importance · 6 fitur teratas · F1 turun saat fitur diacak</span></div>
       <div class="fxgrid"><div class="chart">{''.join(rows)}</div>{insight}</div></div>"""
 
-    gap = '<div class="sgap"></div>'
-    return (f'<div class="dash"><div class="bleed">{hero}{kpis}</div>{gap}{sec1}{gap}{sec2}{gap}'
-            f'<div class="bleed">{dark}</div></div>')
+    return (f'<div class="dash"><section class="scr s-top bleed">{hero}{kpis}</section>'
+            f'<section class="scr"><div class="scr-in">{sec1}</div></section>'
+            f'<section class="scr"><div class="scr-in">{sec2}</div></section>'
+            f'<section class="scr s-dark bleed">{dark}</section></div>')
 
 
 # ------------------------------------------------------------------ prediksi
