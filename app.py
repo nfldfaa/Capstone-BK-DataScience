@@ -179,6 +179,9 @@ button[data-testid^="stBaseButton-primary"] p { font-family:'Archivo', sans-seri
 button[data-testid^="stBaseButton-primary"]:hover { background:#1E3BE0; color:#fff; }
 .stApp [data-testid="stForm"] { border:none; padding:0; }
 div.st-key-form { gap:14px; }
+div.st-key-cta { background:var(--panel); padding:56px 48px 52px 48px; gap:16px;
+  clip-path:polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%); }
+div.st-key-cta button[data-testid^="stBaseButton-secondary"] { background:transparent; }
 div.st-key-stick { gap:20px; }
 
 /* baris dua kolom: kolom kiri menempel saat form di-scroll (desktop) */
@@ -192,6 +195,7 @@ div.st-key-stick { gap:20px; }
   div.st-key-tright .stat { display:none; }
 }
 @media (max-width:680px) {
+  div.st-key-cta { padding:28px 20px 30px 20px; }
   .block-container, [data-testid="stMainBlockContainer"] { padding:0 14px 24px 14px !important; }
   div.st-key-topbar { margin:0 -14px; padding:10px 14px; row-gap:6px; position:static; }
   div.st-key-topbar > div:has(.st-key-tright), div.st-key-topbar > .st-key-tright { order:2; }
@@ -318,8 +322,22 @@ def footer():
 
 
 # ================================================================ halaman: dashboard
+def go(target):
+    st.session_state["page"] = target
+
+
 def page_dashboard():
     html(ui.dashboard(meta, comp, imp, LABELS, LINKS))
+    html('<div class="ui dash"><div class="sgap"></div></div>')
+    with st.container(key="cta"):
+        left, right = st.columns([1.7, 1], gap="large", vertical_alignment="bottom")
+        with left:
+            html(ui.cta_text())
+        with right:
+            st.button("› Coba prediksi sekarang", type="primary", width="stretch", on_click=go, args=("prediksi",),
+                      key="cta_pred")
+            st.button("Prediksi massal dari CSV", width="stretch", on_click=go, args=("massal",), key="cta_mass")
+            html(ui.mono("Tanpa login · hasil langsung muncul"))
 
 
 # ================================================================ halaman: prediksi

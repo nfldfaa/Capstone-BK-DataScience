@@ -274,6 +274,88 @@ COMPONENT_CSS = """
 .mob { display:none; }
 """
 
+DASH_CSS = """
+/* --- Dashboard sebagai landing page: ruang lebih lega, hanya berlaku di dalam .dash --- */
+.dash .sgap { height:144px; }
+.dash .hero { min-height:calc(100vh - 69px); }
+.dash .hero-l { padding:64px var(--pad) 48px var(--pad); }
+.dash .hero-l .dsp.fit { margin-top:56px; }
+.dash .hero-l .lead { margin-top:44px; font-size:18px; }
+.dash .hero-l .cta { padding-top:56px; }
+.dash .hero-l .cta .mono { margin-bottom:16px; }
+.dash .hero-l .links { margin-top:16px; }
+.dash .ticket { margin:48px; width:min(420px, calc(100% - 96px)); padding:20px 22px 18px 22px; }
+.dash .hero-r .mid { padding:16px 48px 48px 48px; }
+.dash .params { margin-top:32px; }
+.dash .params > div { padding-top:16px; }
+.dash .hero-r .bar { padding:24px 48px; }
+.dash .kpi { padding:36px 32px; }
+.dash .kpi .n { font-size:84px; }
+.dash .kpi .v { font-size:34px; }
+.dash .kpi .mono { margin-top:12px; }
+.dash .sec { gap:40px; grid-template-columns:minmax(0, 260px) minmax(0, 1fr); }
+.dash .rail { padding-top:24px; }
+.dash .intro { padding:48px 48px 52px 48px; }
+.dash .intro .dsp { margin-top:36px; }
+.dash .intro .foot { margin-top:88px; }
+.dash .rows { margin-top:16px; }
+.dash .mrow { padding:36px 36px; gap:40px; border-top:2px solid #fff; }
+.dash .mrow .dsp { font-size:24px; }
+.dash .mrow .body { margin-top:12px; }
+.dash .sc { gap:28px; }
+.dash .sc .v { font-size:22px; margin-top:6px; }
+.dash .trk { height:5px; margin-top:12px; }
+.dash .note { margin-top:24px; }
+.dash .cards { gap:16px; margin-top:16px; }
+.dash .card { padding:32px 32px 36px 32px; }
+.dash .card .art { height:240px; margin-top:24px; }
+.dash .big { margin-top:44px; }
+.dash .card .body { margin-top:16px; }
+.dash .cm { margin-top:32px; gap:8px; }
+.dash .cm .c { padding:20px; min-height:110px; }
+.dash .darksec { padding:112px var(--pad) 104px var(--pad); }
+.dash .darksec .top { padding-bottom:40px; }
+.dash .fxgrid { margin-top:24px; gap:64px; }
+.dash .fr2 { padding:22px 0; }
+.dash .insight { padding:40px 40px 44px 40px; }
+"""
+DASH_TAB = """
+  .dash .sgap { height:104px; }
+  .dash .hero { min-height:0; }
+  .dash .hero-r .mid { padding:16px 32px 36px 32px; }
+  .dash .hero-r .bar { padding:20px 32px; }
+  .dash .ticket { margin:32px; width:min(420px, calc(100% - 64px)); }
+  .dash .sec { grid-template-columns:minmax(0,1fr); gap:20px; }
+  .dash .intro { padding:40px 36px 44px 36px; }
+  .dash .intro .foot { margin-top:56px; }
+  .dash .mrow { padding:28px; gap:20px; }
+  .dash .darksec { padding:88px var(--pad) 80px var(--pad); }
+  .dash .fxgrid { gap:36px; }
+"""
+DASH_MOB = """
+  .dash .sgap { height:72px; }
+  .dash .hero-l { padding:36px var(--pad) 32px var(--pad); }
+  .dash .hero-l .dsp.fit { margin-top:32px; }
+  .dash .hero-l .lead { margin-top:28px; font-size:16px; }
+  .dash .hero-l .cta { padding-top:36px; }
+  .dash .ticket { margin:var(--pad); width:calc(100% - 2 * var(--pad)); }
+  .dash .hero-r .mid { padding:12px var(--pad) 28px var(--pad); }
+  .dash .hero-r .bar { padding:16px var(--pad); }
+  .dash .kpi { padding:22px var(--pad); }
+  .dash .kpi .n { font-size:48px; }
+  .dash .kpi .v { font-size:24px; }
+  .dash .intro { padding:28px 20px 30px 20px; }
+  .dash .intro .foot { margin-top:36px; }
+  .dash .mrow { padding:22px 20px; }
+  .dash .mrow .dsp { font-size:20px; }
+  .dash .sc { gap:12px; }
+  .dash .card { padding:24px 20px 26px 20px; }
+  .dash .card .art { height:180px; }
+  .dash .big { margin-top:28px; }
+  .dash .darksec { padding:64px var(--pad) 56px var(--pad); }
+  .dash .insight { padding:24px 20px; }
+"""
+
 TABLET_RULES = """
   .hero { grid-template-columns:minmax(0,1fr); min-height:0; }
   .phead { grid-template-columns:minmax(0,1fr); }
@@ -329,8 +411,9 @@ MOBILE_RULES = """
   .sfoot .r { gap:10px 18px; flex:initial; flex-wrap:wrap; }
   .mob { display:block; }
 """
-COMPONENT_CSS += ("@media (max-width: 1180px) {" + TABLET_RULES + "}\n"
-                  "@media (max-width: 680px) {" + MOBILE_RULES + "}\n")
+COMPONENT_CSS += DASH_CSS
+COMPONENT_CSS += ("@media (max-width: 1180px) {" + TABLET_RULES + DASH_TAB + "}\n"
+                  "@media (max-width: 680px) {" + MOBILE_RULES + DASH_MOB + "}\n")
 
 
 # ------------------------------------------------------------------ util
@@ -404,6 +487,15 @@ def page_head(eyebrow, lines, lead, meta_lines):
     return f"""<div class="ui phead"><div class="txt fitbox"><div class="mono eb">{esc(eyebrow)}</div>
       {fit_title(lines)}<p class="lead">{esc(lead)}</p></div>
       <div class="side"><div class="mono meta">{ml}</div></div></div>"""
+
+
+def cta_text():
+    """Penutup Dashboard ala landing page: ajakan mencoba prediksi."""
+    return f"""<div class="ui fitbox"><div class="mono eb" style="border-bottom:1px solid #D6D6D6;padding-bottom:14px">
+      [ Punya pesanan yang meragukan? ]</div><div style="height:36px"></div>
+      {fit_title(["Cek peluang", "*returnya sekarang*."], level=2)}
+      <p class="lead" style="margin-top:32px;max-width:none">Isi data satu pesanan atau unggah file CSV berisi banyak pesanan.
+      Model langsung menghitung peluang retur beserta faktor penyebabnya.</p></div>"""
 
 
 def side_intro(eyebrow, title, lead):
@@ -564,8 +656,9 @@ def dashboard(meta, comp, imp, labels, links):
       <span class="mono">Permutation importance · 6 fitur teratas · F1 turun saat fitur diacak</span></div>
       <div class="fxgrid"><div class="chart">{''.join(rows)}</div>{insight}</div></div>"""
 
-    big_gap = '<div style="height:72px"></div>'
-    return f'<div class="bleed">{hero}{kpis}</div>' + big_gap + sec1 + big_gap + sec2 + big_gap + f'<div class="bleed">{dark}</div>'
+    gap = '<div class="sgap"></div>'
+    return (f'<div class="dash"><div class="bleed">{hero}{kpis}</div>{gap}{sec1}{gap}{sec2}{gap}'
+            f'<div class="bleed">{dark}</div></div>')
 
 
 # ------------------------------------------------------------------ prediksi
