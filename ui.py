@@ -284,9 +284,12 @@ COMPONENT_CSS = """
 DASH_CSS = """
 /* --- Dashboard sebagai landing page: ruang lebih lega, hanya berlaku di dalam .dash --- */
 .dash .sgap { height:144px; }
-.dash .hero { min-height:calc(100vh - 69px); }
+.dash > .bleed:first-child { margin-top:-16px; }
+.dash .hero { min-height:clamp(620px, calc(100vh - 150px), 880px); }
+.dash .hero-l .hm { margin:auto 0; padding:48px 0 8px 0; }
+.dash .hero-r .mid { margin-top:auto; }
 .dash .hero-l { padding:64px var(--pad) 48px var(--pad); }
-.dash .hero-l .dsp.fit { margin-top:56px; }
+.dash .hero-l .dsp.fit { margin-top:0; }
 .dash .hero-l .lead { margin-top:44px; font-size:18px; }
 .dash .hero-l .cta { padding-top:56px; }
 .dash .hero-l .cta .mono { margin-bottom:16px; }
@@ -342,7 +345,7 @@ DASH_TAB = """
 DASH_MOB = """
   .dash .sgap { height:72px; }
   .dash .hero-l { padding:36px var(--pad) 32px var(--pad); }
-  .dash .hero-l .dsp.fit { margin-top:32px; }
+  .dash .hero-l .hm { padding:32px 0 0 0; }
   .dash .hero-l .lead { margin-top:28px; font-size:16px; }
   .dash .hero-l .cta { padding-top:36px; }
   .dash .ticket { margin:var(--pad); width:calc(100% - 2 * var(--pad)); }
@@ -371,6 +374,7 @@ WIDE_CSS = """
   .body { font-size:15.5px; }
   .lead { font-size:20px; }
   .dash .hero-l .lead { font-size:21px; }
+  .dash .hero { min-height:clamp(700px, calc(100vh - 160px), 980px); }
   .h2 { font-size:clamp(30px, 3.3vw, 84px); }
   .h3 { font-size:clamp(22px, 1.9vw, 40px); }
   .big { font-size:clamp(48px, 4.6vw, 112px); }
@@ -588,9 +592,9 @@ def dashboard(meta, comp, imp, labels, links, groups=None):
     hero = f"""<div class="ui hero">
       <div class="hero-l fitbox">
         <div class="mono eb">01 / Dashboard · Capstone BK Data Science · BK-DS-07</div>
-        {fit_title(["Tahu pesanan mana", "yang *akan diretur*,", "sebelum terjadi."])}
+        <div class="hm">{fit_title(["Tahu pesanan mana", "yang *akan diretur*,", "sebelum terjadi."])}
         <p class="lead">Model machine learning yang memperkirakan peluang sebuah pesanan e-commerce diajukan retur,
-        dilatih dari 25.000 data pesanan.</p>
+        dilatih dari 25.000 data pesanan.</p></div>
         <div class="cta"><div class="mono">Langkah pertama · lihat cara modelnya dibuat</div>
           <a class="btn cut block" href="{colab}" target="_blank" rel="noopener">› Buka notebook Colab</a>
           <div class="links">{link_btns}</div></div>
