@@ -193,6 +193,13 @@ div.st-key-stick { gap:20px; }
 @media (min-width:1181px) {
   STICK > [data-testid="stColumn"]:has(.st-key-stick) { position:sticky; top:84px; align-self:flex-start; }
 }
+@media (min-width:1800px) {
+  div.st-key-topbar [role="radiogroup"] label p, div.st-key-tright [data-testid="stPopover"] button p { font-size:13.5px; }
+  .stApp label p, .stApp [data-testid="stWidgetLabel"] p { font-size:12.5px; }
+  button[data-testid^="stBaseButton-secondary"] p { font-size:13.5px; }
+  button[data-testid^="stBaseButton-primary"] p { font-size:19px; }
+  div.st-key-cta { padding:72px 64px 68px 64px; }
+}
 @media (max-width:1180px) {
   STICK { flex-wrap:wrap; row-gap:40px; }
   STICK > [data-testid="stColumn"] { flex:1 1 100% !important; width:100% !important; min-width:100% !important; }
@@ -332,7 +339,7 @@ def go(target):
 
 
 def page_dashboard():
-    html(ui.dashboard(meta, comp, imp, LABELS, LINKS))
+    html(ui.dashboard(meta, comp, imp, LABELS, LINKS, [(t.capitalize(), f) for _, t, _, f in GROUPS]))
     html('<div class="ui dash"><div class="sgap"></div></div>')
     with st.container(key="cta"):
         left, right = st.columns([1.7, 1], gap="large", vertical_alignment="bottom")

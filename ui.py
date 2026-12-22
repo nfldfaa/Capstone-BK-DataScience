@@ -184,6 +184,8 @@ COMPONENT_CSS = """
 .darksec .top { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap;
                 border-bottom:1px solid #3A3A3A; padding-bottom:26px; }
 .darksec .dsp { color:#fff; }
+.darksec .top > .dsp { flex:1 1 520px; }
+.darksec .top > .mono { flex:0 1 auto; max-width:420px; text-align:right; line-height:1.7; }
 .darksec .mono { color:#9A9A9A; }
 .fxgrid { display:grid; grid-template-columns:minmax(0, 1.75fr) minmax(0, 1fr); gap:40px; margin-top:8px; }
 .chart { min-width:0; }
@@ -206,6 +208,11 @@ COMPONENT_CSS = """
 .insight .dsp { color:#fff; }
 .insight .ist { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); border-top:1px solid #3A3A3A; margin-top:24px; }
 .insight .ist > div { padding:16px 12px 0 0; }
+.grs { margin-top:10px; }
+.gr { padding:9px 0; }
+.gk { display:flex; justify-content:space-between; gap:10px; font-size:13.5px; color:#DADADA; }
+.gt { height:6px; background:#333; margin-top:7px; }
+.gt i { display:block; height:100%; background:#6A6A6A; }
 .insight .ist .v { font-family:'Archivo', sans-serif; font-stretch:125%; font-weight:800; font-size:44px; line-height:1; color:#fff; }
 .insight .ist .v small { font-size:.4em; margin-left:.15em; }
 .insight .ist .mono { margin-top:8px; }
@@ -356,6 +363,47 @@ DASH_MOB = """
   .dash .insight { padding:24px 20px; }
 """
 
+WIDE_CSS = """
+/* --- layar lebar (monitor besar): huruf ikut membesar agar tetap terbaca dan proporsional --- */
+@media (min-width: 1800px) {
+  .ui { font-size:16px; }
+  .mono, .tag, .cm .h { font-size:12.5px; }
+  .body { font-size:15.5px; }
+  .lead { font-size:20px; }
+  .dash .hero-l .lead { font-size:21px; }
+  .h2 { font-size:clamp(30px, 3.3vw, 84px); }
+  .h3 { font-size:clamp(22px, 1.9vw, 40px); }
+  .big { font-size:clamp(48px, 4.6vw, 112px); }
+  .dash .ticket { width:min(500px, calc(100% - 96px)); }
+  .dash .ticket .rt .dsp { font-size:30px; }
+  .hero-r .mid .dsp { font-size:clamp(34px, 4.2vw, 104px); }
+  .params .v { font-size:26px; }
+  .hero-r .bar .dsp { font-size:22px; }
+  .dash .kpi { padding:44px 36px; }
+  .dash .kpi .n { font-size:110px; }
+  .dash .kpi .v { font-size:44px; }
+  .dash .sec { grid-template-columns:minmax(0, 320px) minmax(0, 1fr); gap:48px; }
+  .rail .t { font-size:20px; }
+  .dash .intro { padding:56px 56px 60px 56px; }
+  .dash .mrow { padding:44px 44px; }
+  .dash .mrow .dsp { font-size:28px; }
+  .dash .sc .v { font-size:26px; }
+  .dash .card { padding:40px; }
+  .dash .card .art { height:320px; }
+  .dash .card .art svg { width:200px; height:200px; }
+  .cm .c .v { font-size:32px; }
+  .dash .cm .c { min-height:140px; padding:24px; }
+  .fr2 { grid-template-columns:minmax(0, 380px) minmax(0, 1fr); }
+  .fr2 .lab .dsp { font-size:19px; }
+  .trk2 i { height:18px; }
+  .insight { padding:48px; }
+  .insight .ist .v { font-size:60px; }
+  .sfoot .dsp.h4 { font-size:20px; }
+  .btn { font-size:19px; padding:18px 26px; }
+  .btn-line { font-size:13px; padding:13px 16px; }
+}
+"""
+
 TABLET_RULES = """
   .hero { grid-template-columns:minmax(0,1fr); min-height:0; }
   .phead { grid-template-columns:minmax(0,1fr); }
@@ -379,6 +427,9 @@ TABLET_RULES = """
 MOBILE_RULES = """
   .ui { font-size:14px; }
   .ui, :root { --pad:14px; }
+  .dash .dsp.fit, .cta-t .dsp.fit { font-size:clamp(30px, 9vw, 40px) !important; line-height:1.02; }
+  .dash .dsp.fit .ln, .cta-t .dsp.fit .ln { display:inline; white-space:normal; }
+  .darksec .top > .mono { text-align:left; max-width:none; }
   .lead { text-align:left; }
   .hero-l { padding:26px var(--pad) 22px var(--pad); }
   .phead { padding-top:26px; }
@@ -412,6 +463,7 @@ MOBILE_RULES = """
   .mob { display:block; }
 """
 COMPONENT_CSS += DASH_CSS
+COMPONENT_CSS += WIDE_CSS
 COMPONENT_CSS += ("@media (max-width: 1180px) {" + TABLET_RULES + DASH_TAB + "}\n"
                   "@media (max-width: 680px) {" + MOBILE_RULES + DASH_MOB + "}\n")
 
@@ -450,7 +502,7 @@ def line_em(text):
 def fit_title(lines, level=1):
     """Judul besar yang ukurannya mengikuti lebar kolom: baris terpanjang = selebar kolom."""
     fit = 1 / max(line_em(x) for x in lines)
-    body = "".join(f'<span class="ln">{hl(x)}</span>' for x in lines)
+    body = " ".join(f'<span class="ln">{hl(x)}</span>' for x in lines)
     return (f'<div class="dsp fit" role="heading" aria-level="{level}" style="--fit:{fit:.5f}">{body}</div>')
 
 
@@ -491,7 +543,7 @@ def page_head(eyebrow, lines, lead, meta_lines):
 
 def cta_text():
     """Penutup Dashboard ala landing page: ajakan mencoba prediksi."""
-    return f"""<div class="ui fitbox"><div class="mono eb" style="border-bottom:1px solid #D6D6D6;padding-bottom:14px">
+    return f"""<div class="ui fitbox cta-t"><div class="mono eb" style="border-bottom:1px solid #D6D6D6;padding-bottom:14px">
       [ Punya pesanan yang meragukan? ]</div><div style="height:36px"></div>
       {fit_title(["Cek peluang", "*returnya sekarang*."], level=2)}
       <p class="lead" style="margin-top:32px;max-width:none">Isi data satu pesanan atau unggah file CSV berisi banyak pesanan.
@@ -515,7 +567,7 @@ def mono(text, cls=""):
 
 
 # ------------------------------------------------------------------ dashboard
-def dashboard(meta, comp, imp, labels, links):
+def dashboard(meta, comp, imp, labels, links, groups=None):
     m = meta["metrics"]
     best, best_sc = meta["model_name"], meta["scenario"]
     short = {"1. Direct": "Direct", "2. Preprocessing": "Preprocessing", "3. Tuning": "Tuning"}
@@ -638,8 +690,13 @@ def dashboard(meta, comp, imp, labels, links):
     total = pos.sum() or 1
     first = top.iloc[0]
     share_top = pos.iloc[0] / total
-    grp = ["support_contact_count", "survey_satisfaction_score", "customer_rating"]
-    share_grp = pos[imp["fitur"].isin(grp)].sum() / total
+    groups = groups or [("Layanan & kepuasan", ["support_contact_count", "survey_satisfaction_score", "customer_rating"])]
+    shares = sorted(((t, pos[imp["fitur"].isin(f)].sum() / total) for t, f in groups), key=lambda x: -x[1])
+    gmax = max(v for _, v in shares) or 1
+    grows = "".join(
+        f'<div class="gr"><div class="gk"><span>{esc(t)}</span><span class="mono" style="color:#fff">{v * 100:.0f}%</span></div>'
+        f'<div class="gt"><i style="width:{100 * v / gmax:.1f}%;{"background:var(--blue)" if i == 0 else ""}"></i></div></div>'
+        for i, (t, v) in enumerate(shares))
     ratio = first["penurunan_F1"] / max(top.iloc[1]["penurunan_F1"], 1e-9)
     insight = f"""<div class="insight"><div class="mono">[ Cara membaca ]</div>
       <div class="dsp h3 mt16">Satu fitur <mark>mendominasi</mark>.</div>
@@ -648,8 +705,9 @@ def dashboard(meta, comp, imp, labels, links):
       {first['penurunan_F1']:.3f}, sekitar {ratio:.0f}× fitur kedua.</p>
       <div class="ist">
         <div><div class="v">{share_top * 100:.0f}<small>%</small></div><div class="mono">Porsi pengaruh fitur teratas</div></div>
-        <div><div class="v">{share_grp * 100:.0f}<small>%</small></div><div class="mono">Porsi kelompok layanan &amp; kepuasan</div></div>
+        <div><div class="v">{shares[0][1] * 100:.0f}<small>%</small></div><div class="mono">Porsi kelompok {esc(shares[0][0].lower())}</div></div>
       </div>
+      <div class="mono mt24">Porsi pengaruh per kelompok fitur</div><div class="grs">{grows}</div>
       <div class="reco dk"><div class="mono" style="color:#fff">Artinya</div><div class="mt8">Pelanggan yang sering menghubungi
       layanan dukungan dan memberi skor kepuasan rendah perlu dipantau lebih dulu.</div></div></div>"""
     dark = f"""<div class="ui darksec"><div class="top"><div class="dsp h2" role="heading" aria-level="2">Apa yang memicu retur?</div>
