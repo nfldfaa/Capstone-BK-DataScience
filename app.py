@@ -3,6 +3,7 @@
 Menjalankan lokal:  streamlit run app.py
 Tampilan (HTML/CSS) ada di ui.py; file ini berisi logika model dan susunan halaman.
 """
+import importlib
 import json
 import re
 from pathlib import Path
@@ -14,6 +15,10 @@ import streamlit as st
 
 import ui
 from retur_utils import CATEGORICAL_FEATURES, FEATURES, NUMERIC_FEATURES, VALUE_BAND_ORDER
+
+# Streamlit Cloud menjalankan ulang app.py setelah ada commit baru, tetapi modul yang sudah diimpor
+# tetap versi lama di memori. Muat ulang ui.py agar tampilan selalu sesuai versi terbaru di GitHub.
+ui = importlib.reload(ui)
 
 BASE = Path(__file__).parent
 MODEL_PATH = BASE / "model" / "model_retur.joblib"

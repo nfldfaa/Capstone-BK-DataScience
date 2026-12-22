@@ -200,9 +200,9 @@ COMPONENT_CSS = """
 .trk2 i { display:block; height:14px; background:#4A4A4A; flex:none; }
 .trk2 i.on { background-color:var(--blue); background-image:repeating-linear-gradient(135deg, var(--blue) 0 6px, #5571FF 6px 9px); }
 .trk2 .val { color:#BDBDBD; width:50px; flex:none; }
-.insight { background:#262626; padding:26px 26px 28px 26px; display:flex; flex-direction:column; }
-.insight .reco { margin-top:auto; padding-top:2px; }
-.insight .ist { margin-bottom:24px; }
+.insight { background:#262626; padding:26px 26px 28px 26px; align-self:start; }
+.insight .reco { margin-top:28px; }
+
 .insight .dsp { color:#fff; }
 .insight .ist { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); border-top:1px solid #3A3A3A; margin-top:24px; }
 .insight .ist > div { padding:16px 12px 0 0; }
